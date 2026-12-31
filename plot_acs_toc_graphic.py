@@ -147,7 +147,7 @@ def main() -> int:
     ax.axis("off")
 
     # === LEFT HALF (x = 0.03..1.73): 2x2 PyMOL Active-Site Grid of ALL FOUR Enzyme Systems ===
-    ax.text(0.88, 1.665, "Four enzyme classes · 32 MD runs", ha="center", va="center",
+    ax.text(0.88, 1.665, "Four enzyme systems · 32 MD runs", ha="center", va="center",
             fontsize=5.8, fontweight="bold", color=BLACK)
 
     ax.plot([0.88, 0.88], [0.06, 1.56], color=LIGHT_GRAY, lw=0.60, zorder=2)

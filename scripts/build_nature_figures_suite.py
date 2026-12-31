@@ -1,21 +1,5 @@
-#!/usr/bin/env python3
-"""
-Build Unified De-AI'd Pure-Academic Nature-Portfolio Figure Suite (Figures 1–6 & Figure S1)
-===========================================================================================
-Outputs to: E:\\Post\\DynEnzyScreen\\manuscript\\figures\\nature_edition\\
-  - fig1_nature.png  : 6-panel (a-f) 3U7Q encounter discovery (with 9 LOO lines) + 3-enzyme transfer
-  - fig2_nature.png  : 6-panel (a-f) Nitrogenase 3U7Q shell, steric-null, J(R), ECDF & reweighting
-  - fig3_nature.png  : 3-panel (a-c) Human PLA2G15 attack geometry, LEF & exact residue closure
-  - fig4_nature.png  : 3-panel (a-c) Human AOX1 pose occupancy, dual-probe medians & close-frame drivers
-  - fig5_nature.png  : 3-section (a-c) Cross-enzyme single-frame volatility, phase maps & bipolar drivers
-  - fig6_nature.png  : 4-panel (a-d) IsPETase 8-stage pre-MD relaxation & bound-state carbonyl fields
-  - figS1_nature.png : 4-panel (a-d) Explicit 5 Å and 8 Å active-site water-shell LEF ablation
-
-De-AI Pure-Academic Standards (Origin / GraphPad Prism / PyMOL + Adobe Illustrator):
-  - Pure print black (#000000) 0.75 pt L-axes, 3.0 pt outward ticks, titles, and data labels.
-  - Muted print-ink ColorBrewer palette with crisp 0.50-0.60 pt black bar/marker outlines.
-  - Zero pastel cards, zero rainbow-matched text numbers, zero verbose prose boxes inside plots.
-  - Leaves existing ACS Catalysis manuscript/figures and DOCX files 100% untouched.
+"""Render Figures 3, 4, 6 and S1 from the paper's archived audit outputs.
+The main release driver calls separate current sources for 1, 2 and 5.
 """
 from __future__ import annotations
 
@@ -23,7 +7,6 @@ import csv
 import json
 import math
 import pathlib
-import shutil
 import sys
 import numpy as np
 import matplotlib
@@ -35,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import plot_fig1_nature_deai
+
 
 OUT_DIR = ROOT / "manuscript" / "figures" / "nature_edition"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -56,7 +39,7 @@ PET_AUD = ROOT / "results" / "phase2_audits" / "audit_petase_details.json"
 EPS = 4.0
 RT310 = 0.0019872041 * 310.15
 
-# Classic Print-Ink Academic Palette (100% unified with fig1_nature_deai.py)
+# Shared figure palette
 BLACK = "#000000"
 CHARCOAL = "#1a1a1a"
 DARK_GRAY = "#4d4d4d"
@@ -120,253 +103,6 @@ def _save(fig, fname: str) -> None:
     print(f"[OK] {p} ({im.size[0]} x {im.size[1]} px)")
 
 
-def _bouts_outer_share(dist: np.ndarray, hit_mask: np.ndarray, outer_hit_mask: np.ndarray, min_gap: int = 5) -> list[float]:
-    idx = np.flatnonzero(dist <= 4.50)
-    if len(idx) == 0:
-        return []
-    splits = np.where(np.diff(idx) > min_gap)[0] + 1
-    shares = []
-    for g in np.split(idx, splits):
-        nh = int(np.sum(hit_mask[g]))
-        if nh > 0:
-            shares.append(100.0 * float(np.sum(outer_hit_mask[g])) / nh)
-    return shares
-
-
-# ==============================================================================
-# FIGURE 2 (De-AI Nature Edition): Nitrogenase 3U7Q 6-Panel Diagnostics (a-f)
-# ==============================================================================
-def make_fig2_nature(npz_gb, aud_v23: dict, outer_rows: list[dict]) -> None:
-    apply_academic_rc()
-    fig = plt.figure(figsize=(10.20, 8.85), dpi=300, facecolor="white")
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.06], wspace=0.28)
-    gs_l = gs[0, 0].subgridspec(3, 1, height_ratios=[1.02, 0.84, 1.02], hspace=0.46)
-    gs_r = gs[0, 1].subgridspec(3, 1, height_ratios=[0.96, 0.90, 1.12], hspace=0.46)
-
-    gb_keys = [
-        ["V70A_data_md1", "V70A_data_md2", "V70A_data_md3"],
-        ["DM_data_md1", "DM_data_md2", "DM_data_md3"],
-        ["WT_md1", "WT_md2", "WT_md3"],
-        ["H195Q_data_md1", "H195Q_data_md2", "H195Q_data_md3"],
-    ]
-    v_labels = ["V70A", "V70A/H195Q", "WT", "H195Q"]
-    v_cols = [INK_SAGE, INK_NAVY, INK_SLATE, INK_VERMILION]
-    v_fills = [INK_PALE_SAGE, INK_PALE_BLUE, PALE_GRAY, INK_PALE_SAND]
-
-    def get_run(rk: str):
-        d = npz_gb[f"{rk}_dist_A"].astype(float)
-        a1 = npz_gb[f"{rk}_theta_O_deg"].astype(float)
-        a2 = npz_gb[f"{rk}_theta_O1_deg"].astype(float)
-        e = npz_gb[f"{rk}_E_prot_eps4"].astype(float)
-        ang_ok = (a1 >= 60.0) & (a1 <= 120.0) & (a2 >= 60.0) & (a2 <= 120.0)
-        return d, ang_ok, e
-
-    # --- a: Outer-shell pass rate ---
-    ax_a = fig.add_subplot(gs_l[0, 0])
-    xg = np.arange(len(v_labels))
-    rot_ref = aud_v23["rotational_null_group_b"]
-    ax_a.axhline(47.6, color=MID_GRAY, ls="--", lw=0.85, zorder=1, label="Free SO(3) (~47.6%)")
-    xtick_a = []
-    for iv, (vn, keys, col, fc) in enumerate(zip(v_labels, gb_keys, v_cols, v_fills)):
-        n_sh = sum(rot_ref[k]["outer"]["n_shell"] for k in keys)
-        n_hi = sum(rot_ref[k]["outer"]["n_hits"] for k in keys)
-        pool_p = 100.0 * n_hi / n_sh
-        obs_r = [rot_ref[k]["outer"]["obs_pass_pct"] for k in keys]
-        ste_r = [rot_ref[k]["outer"]["steric_2p4A_ref_pass_pct"] for k in keys]
-        xtick_a.append(f"{vn}\n({n_hi}/{n_sh})")
-
-        ax_a.bar(iv, pool_p, width=0.46, color=fc, edgecolor=BLACK, lw=0.60, zorder=2)
-        offs = np.array([-0.12, 0.0, 0.12])
-        ax_a.scatter(iv + offs, obs_r, s=36, color=col, edgecolor=BLACK, lw=0.60, zorder=5,
-                     label="Observed MD" if iv == 1 else None)
-        ax_a.scatter(iv + offs, ste_r, s=36, marker="^", facecolors="white", edgecolors=BLACK, lw=0.85, zorder=4,
-                     label="Steric null (2.4 Å)" if iv == 1 else None)
-        ax_a.text(iv, max(max(obs_r), pool_p) + 2.8, f"{pool_p:.1f}%",
-                  ha="center", va="bottom", fontsize=8.3, color=BLACK)
-
-    ax_a.set_xticks(xg); ax_a.set_xticklabels(xtick_a, fontsize=8.1)
-    ax_a.set_ylim(0, 76); ax_a.set_ylabel("Outer pass rate (%)")
-    tag_panel(ax_a, "a", "Outer-shell pass rate", x_let=-0.15)
-    ax_a.legend(frameon=False, fontsize=8.0, loc="upper right", labelspacing=0.22, handletextpad=0.3)
-
-    # --- b: Side-on angular deviation ---
-    ax_b = fig.add_subplot(gs_l[1, 0])
-    dm_runs = sorted(float(r["median_deviation_deg"]) for r in outer_rows if r["variant"] == "DM" and r["trajectory"] != "pooled")
-    wt_runs = sorted(float(r["median_deviation_deg"]) for r in outer_rows if r["variant"] == "WT" and r["trajectory"] != "pooled")
-    dm_pool_row = next(r for r in outer_rows if r["variant"] == "DM" and r["trajectory"] == "pooled")
-    wt_pool_row = next(r for r in outer_rows if r["variant"] == "WT" and r["trajectory"] == "pooled")
-
-    ax_b.axvspan(0.0, 30.0, color="#f2f6fa", alpha=1.0, zorder=0)
-    ax_b.axvline(30.0, color=CHARCOAL, linestyle="--", lw=0.80, zorder=1)
-    ax_b.axhline(1.0, color=LIGHT_GRAY, lw=0.65, zorder=1)
-    ax_b.axhline(0.0, color=LIGHT_GRAY, lw=0.65, zorder=1)
-
-    dm_ys = [1.0, 0.88, 1.12]
-    wt_ys = [0.0, 0.0, 0.0]
-    ax_b.scatter(dm_runs, dm_ys, s=42, color=INK_NAVY, edgecolor=BLACK, lw=0.65, zorder=5)
-    ax_b.scatter(wt_runs, wt_ys, s=42, color=INK_SLATE, edgecolor=BLACK, lw=0.65, zorder=5)
-    for val, yv, (dx, dy, va_m) in zip(dm_runs, dm_ys, [(-9, 7, "bottom"), (9, -8, "top"), (10, 6, "bottom")]):
-        ax_b.annotate(f"{val:.1f}°", (val, yv), xytext=(dx, dy), textcoords="offset points",
-                      ha="center", va=va_m, fontsize=8.2, color=BLACK)
-    for val, yv, (dx, dy, va_m) in zip(wt_runs, wt_ys, [(-4, 7, "bottom"), (2, -10, "top"), (0, 7, "bottom")]):
-        ax_b.annotate(f"{val:.1f}°", (val, yv), xytext=(dx, dy), textcoords="offset points",
-                      ha="center", va=va_m, fontsize=8.2, color=BLACK)
-    ax_b.text(15.0, -0.54, "≤30° window", ha="center", va="bottom", fontsize=8.0, color=DARK_GRAY)
-    ax_b.set_xlim(-2.0, 90.0); ax_b.set_xticks([0, 15, 30, 45, 60, 75, 90])
-    ax_b.set_ylim(-0.64, 1.64); ax_b.set_yticks([0.0, 1.0])
-    ax_b.set_yticklabels([f"WT\n({wt_pool_row['hits']}/{wt_pool_row['frames']})",
-                          f"V70A/H195Q\n({dm_pool_row['hits']}/{dm_pool_row['frames']})"], fontsize=8.1)
-    ax_b.set_xlabel("Outer-shell median $\\Delta\\theta_{\\mathrm{side}}$ (°)")
-    tag_panel(ax_b, "b", "Side-on angular deviation", x_let=-0.15)
-
-    # --- c: Outer-shell hit share ---
-    ax_c = fig.add_subplot(gs_l[2, 0])
-    xtick_c = []
-    for iv, (vn, keys, col, fc) in enumerate(zip(v_labels, gb_keys, v_cols, v_fills)):
-        tot_h, out_h, run_sh, bout_sh_all = 0, 0, [], []
-        for rk in keys:
-            d, ang_ok, _ = get_run(rk)
-            hit = (d <= 4.50) & ang_ok
-            ohit = (d > 4.15) & hit
-            nh, no = int(np.sum(hit)), int(np.sum(ohit))
-            tot_h += nh; out_h += no
-            run_sh.append(100.0 * no / nh)
-            bout_sh_all.extend(_bouts_outer_share(d, hit, ohit, min_gap=5))
-        pool_sh = 100.0 * out_h / tot_h
-        bout_mean = float(np.mean(bout_sh_all))
-        xtick_c.append(f"{vn}\n({out_h}/{tot_h})")
-        ax_c.bar(iv, pool_sh, width=0.46, color=fc, edgecolor=BLACK, lw=0.60, zorder=2,
-                 label="Frame-weighted" if iv == 0 else None)
-        offs = np.array([-0.12, 0.0, 0.12])
-        ax_c.scatter(iv + offs, run_sh, s=36, color=col, edgecolor=BLACK, lw=0.60, zorder=5)
-        ax_c.scatter([iv], [bout_mean], s=44, marker="s", facecolors="white", edgecolors=BLACK, lw=1.05, zorder=6,
-                     label="Encounter-weighted" if iv == 0 else None)
-        ax_c.text(iv, max(max(run_sh), pool_sh, bout_mean) + 3.0, f"{pool_sh:.1f}%",
-                  ha="center", va="bottom", fontsize=8.3, color=BLACK)
-
-    ax_c.set_xticks(xg); ax_c.set_xticklabels(xtick_c, fontsize=8.1)
-    ax_c.set_ylim(0, 115); ax_c.set_ylabel("Outer share of hits (%)")
-    tag_panel(ax_c, "c", "Outer-shell hit share", x_let=-0.15)
-    ax_c.legend(frameon=False, fontsize=8.0, loc="lower right", handletextpad=0.3)
-
-    # --- d: Cumulative occupancy J(R) ---
-    ax_d = fig.add_subplot(gs_r[0, 0])
-    rs_grid = np.round(np.arange(4.15, 4.66, 0.05), 2)
-    ax_d.axvspan(4.50, 4.65, color="#f5f6f7", alpha=1.0, zorder=0, label="Post-hoc >4.50 Å")
-    ax_d.axvline(4.50, color=BLACK, ls="--", lw=0.85, zorder=2)
-
-    jr_at_4p50: dict[str, float] = {}
-    for vn, disp_n, keys, col in [("V70A", "V70A", gb_keys[0], INK_SAGE), ("DM", "V70A/H195Q", gb_keys[1], INK_NAVY), ("WT", "WT", gb_keys[2], INK_SLATE)]:
-        d_all, a_all = [], []
-        for rk in keys:
-            d, ang_ok, _ = get_run(rk)
-            d_all.append(d); a_all.append(ang_ok)
-            ax_d.plot(rs_grid, [100.0 * float(np.mean((d <= r) & ang_ok)) for r in rs_grid],
-                      color=col, lw=0.70, alpha=0.35, zorder=3)
-        dc, ac = np.concatenate(d_all), np.concatenate(a_all)
-        jr_pool = [100.0 * float(np.mean((dc <= r) & ac)) for r in rs_grid]
-        jr_at_4p50[vn] = 100.0 * float(np.mean((dc <= 4.50) & ac))
-        ax_d.plot(rs_grid, jr_pool, "-o", markersize=3.6, markeredgecolor=BLACK, markeredgewidth=0.45,
-                  color=col, lw=1.60, label=f"{disp_n} pooled", zorder=5)
-
-    ax_d.annotate(f"4.50 Å ({jr_at_4p50['V70A']:.2f}% vs {jr_at_4p50['DM']:.2f}%)",
-                  xy=(4.50, 0.5 * (jr_at_4p50["V70A"] + jr_at_4p50["DM"])), xytext=(4.20, 6.7),
-                  fontsize=8.2, color=BLACK,
-                  arrowprops=dict(arrowstyle="-", color=BLACK, lw=0.65))
-    ax_d.set_xlim(4.14, 4.66); ax_d.set_ylim(0, 12.6)
-    ax_d.set_xlabel("Distance cutoff $R$ (Å)"); ax_d.set_ylabel("Joint occupancy $J(R)$ (%)")
-    tag_panel(ax_d, "d", "Cumulative occupancy", x_let=-0.14)
-    ax_d.legend(frameon=False, fontsize=8.0, loc="upper left", ncol=2, columnspacing=0.6)
-
-    # --- e: Hit-distance ECDF ---
-    ax_e = fig.add_subplot(gs_r[1, 0])
-    ax_e.axvline(4.15, color=BLACK, ls="--", lw=0.85, zorder=2)
-    ax_e.text(4.135, 0.90, "4.15 Å", ha="right", va="center", fontsize=8.2, color=BLACK)
-
-    for vn, disp_n, keys, col, ls_r in [("V70A", "V70A", gb_keys[0], INK_SAGE, "-"), ("DM", "V70A/H195Q", gb_keys[1], INK_NAVY, "-"), ("WT", "WT", gb_keys[2], INK_SLATE, ":")]:
-        nh_runs = [int(np.sum((get_run(rk)[0] <= 4.50) & get_run(rk)[1])) for rk in keys]
-        n_lo, n_hi = min(nh_runs), max(nh_runs)
-        for idx_k, rk in enumerate(keys):
-            d, ang_ok, _ = get_run(rk)
-            hd = np.sort(d[(d <= 4.50) & ang_ok])
-            y_cdf = np.arange(1, len(hd) + 1) / len(hd)
-            ax_e.step(hd, y_cdf, where="post", color=col, lw=1.40 if vn != "WT" else 1.15,
-                      ls=ls_r, alpha=0.90, label=f"{disp_n} ($n$ = {n_lo}–{n_hi})" if idx_k == 0 else None)
-
-    ax_e.set_xlim(3.40, 4.52); ax_e.set_ylim(0, 1.05)
-    ax_e.set_xlabel("Aligned Fe2–C distance $d$ (Å)"); ax_e.set_ylabel("Cumulative hit fraction")
-    tag_panel(ax_e, "e", "Hit-distance distribution", x_let=-0.14)
-    ax_e.legend(frameon=False, fontsize=8.0, loc="upper left", labelspacing=0.22)
-
-    # --- f: Shell-stratified electric field ---
-    ax_f = fig.add_subplot(gs_r[2, 0])
-    subsets = [
-        ("All hits", lambda d, a: (d <= 4.50) & a),
-        ("Inner ≤4.15 Å", lambda d, a: (d <= 4.15) & a),
-        ("Outer 4.15–4.50 Å", lambda d, a: (d > 4.15) & (d <= 4.50) & a),
-    ]
-    xs_f = np.arange(len(subsets))
-    wf = 0.33
-    sub_counts = [[0, 0] for _ in subsets]
-
-    for iv_f, (vn, keys, col, fc, shift) in enumerate([
-        ("V70A", gb_keys[0], INK_SAGE, INK_PALE_SAGE, -wf / 2),
-        ("V70A/H195Q", gb_keys[1], INK_NAVY, INK_PALE_BLUE, +wf / 2),
-    ]):
-        fw_means, eq_pre_means, bout_means = [], [], []
-        hit_d_list, hit_e_list, run_w_list, bout_w_list = [], [], [], []
-        for rk in keys:
-            d_r, ang_r, e_r = get_run(rk)
-            hit_r = (d_r <= 4.50) & ang_r
-            nh_r = int(np.sum(hit_r))
-            ix_p = np.flatnonzero(d_r <= 4.50)
-            b_id = np.zeros(len(d_r), dtype=int)
-            b_id[ix_p] = np.cumsum(np.r_[True, np.diff(ix_p) > 5])
-            wb_r = 1.0 / np.bincount(b_id[hit_r])[b_id[hit_r]]
-            wr_r = np.full(nh_r, 1.0 / nh_r, dtype=float)
-            hit_d_list.append(d_r[hit_r]); hit_e_list.append(e_r[hit_r])
-            run_w_list.append(wr_r); bout_w_list.append(wb_r)
-
-        hd_all = np.concatenate(hit_d_list); he_all = np.concatenate(hit_e_list)
-        rw_all = np.concatenate(run_w_list); bw_all = np.concatenate(bout_w_list)
-
-        for isub, (_, mfn) in enumerate(subsets):
-            vals_cat = []
-            for idx_r, rk in enumerate(keys):
-                d, ang_ok, e = get_run(rk)
-                ev = e[mfn(d, ang_ok)]
-                vals_cat.append(ev)
-                ax_f.scatter([isub + shift + (idx_r - 1) * 0.055], [float(np.mean(ev))],
-                             s=28, color=col, edgecolor=BLACK, lw=0.55, zorder=5)
-            vc = np.concatenate(vals_cat)
-            sub_counts[isub][iv_f] = len(vc)
-            fw_means.append(float(np.mean(vc)))
-            sm_mask = np.ones(len(hd_all), dtype=bool) if isub == 0 else (hd_all <= 4.15 if isub == 1 else hd_all > 4.15)
-            eq_pre_means.append(float(np.average(he_all[sm_mask], weights=rw_all[sm_mask])))
-            bout_means.append(float(np.average(he_all[sm_mask], weights=bw_all[sm_mask])))
-
-        ax_f.bar(xs_f + shift, fw_means, width=wf, color=fc, edgecolor=BLACK, lw=0.60, zorder=2, label=f"{vn} frame")
-        ax_f.scatter(xs_f + shift - 0.045, eq_pre_means, s=38, marker="D", facecolors="white", edgecolors=BLACK, lw=0.95, zorder=6,
-                     label="Equal-run" if iv_f == 1 else None)
-        ax_f.scatter(xs_f + shift + 0.045, bout_means, s=40, marker="s", facecolors=INK_VERMILION, edgecolors=BLACK, lw=0.70, zorder=7,
-                     label="Encounter" if iv_f == 1 else None)
-
-    ax_f.axhline(0, color=BLACK, lw=0.65)
-    ax_f.set_xticks(xs_f)
-    ax_f.set_xticklabels([f"{subsets[i][0]}\n({sub_counts[i][0]} vs {sub_counts[i][1]})" for i in range(len(subsets))], fontsize=8.1)
-    ax_f.set_ylim(-9.8, 7.2)
-    ax_f.set_yticks([-7.5, -5.0, -2.5, 0.0, 2.5, 5.0])
-    ax_f.set_yticklabels(["\u22127.5", "\u22125.0", "\u22122.5", "0.0", "2.5", "5.0"])
-    ax_f.set_ylabel("Protein $E_\\parallel$ (MV/cm)")
-    tag_panel(ax_f, "f", "Shell-stratified electric field", x_let=-0.14)
-    ax_f.legend(frameon=False, fontsize=8.0, loc="lower center", ncol=2, columnspacing=0.7, handletextpad=0.25)
-
-    _save(fig, "fig2_nature.png")
-
-
-# ==============================================================================
-# FIGURE 3 (De-AI Nature Edition): Human PLA2G15 3-Panel Mechanism (a-c)
-# ==============================================================================
 def make_fig3_nature(systems: dict, aud_pla: dict, npz_pla, aud_v23: dict) -> None:
     apply_academic_rc()
     sids = ["PLA2G15_DPG_md1", "PLA2G15_R22_md1", "PLA2G15_B23_md1", "PLA2G15_B23_md2"]
@@ -456,7 +192,7 @@ def make_fig3_nature(systems: dict, aud_pla: dict, npz_pla, aud_v23: dict) -> No
 
 
 # ==============================================================================
-# FIGURE 4 (De-AI Nature Edition): Human AOX1 3-Panel Branching & Dual-Probe (a-c)
+# FIGURE 4: Human AOX1 3-Panel Branching & Dual-Probe (a-c)
 # ==============================================================================
 def make_fig4_nature(systems: dict, aud_aox: dict, aud_v23: dict) -> None:
     apply_academic_rc()
@@ -540,189 +276,6 @@ def make_fig4_nature(systems: dict, aud_aox: dict, aud_v23: dict) -> None:
     _save(fig, "fig4_nature.png")
 
 
-# ==============================================================================
-# FIGURE 5 (De-AI Nature Edition): Cross-Enzyme Volatility, Phase Maps & Drivers
-# ==============================================================================
-def make_fig5_nature(systems: dict, aud_pla: dict, aud_3u7q: dict, aud_v23: dict) -> None:
-    apply_academic_rc()
-    fam_cols = {"PLA2G15": INK_NAVY, "AOX1": INK_VERMILION, "3U7Q_Nitrogenase": INK_SAGE}
-    ok_ids = [sid for sid, rec in systems.items() if rec["status"] == "ok"]
-
-    fig = plt.figure(figsize=(10.65, 8.60), dpi=300, facecolor="white")
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.18, 0.94], width_ratios=[1.04, 1.32], hspace=0.44, wspace=0.26)
-
-    # --- a: Single-frame hit probability ---
-    ax_a = fig.add_subplot(gs[0, 0])
-    y_pos = np.arange(len(ok_ids))
-    nac_vals, q_mins, q_maxs, cols, labels, static_flags = [], [], [], [], [], []
-    for sid in ok_ids:
-        rec = systems[sid]
-        fam = rec["family"]
-        ev = rec["evaluation"]
-        _, ch = next(iter(ev["nac_channels"].items()))
-        if fam == "PLA2G15":
-            val = aud_pla[sid]["nac_pct"]
-            qs = aud_pla[sid]["quarters_nac_pct"]
-            st_f = bool(ch["static_frame0_is_nac"])
-        elif fam == "AOX1":
-            val = ch["nac_pct"]
-            qs = aud_v23["aox1_quarters"][sid]
-            st_f = bool(ch["static_frame0_is_nac"])
-        else:
-            a3 = aud_3u7q[sid]
-            sd = a3["symmetry_definitions"]["dual_sym_60_120"]
-            val = round(100.0 * sd["nac_count"] / a3["n_frames"], 2)
-            qs = [q["dual60_120_nac_pct"] for q in a3["quarters_convergence"]]
-            u7q_key = sid.replace("3U7Q_E2_", "") if "WT_" in sid else sid
-            st_f = bool(aud_v23["unified_3u7q_runs"][u7q_key]["frame0_is_dual60"])
-        nac_vals.append(val); q_mins.append(min(qs)); q_maxs.append(max(qs))
-        static_flags.append(st_f)
-        cols.append(fam_cols[fam])
-        short = (sid.replace("PLA2G15_", "PLA:").replace("AOX1_", "AOX:").replace("3U7Q_E2_", "3U7Q:")
-                 .replace("_md1", "").replace("_md2", "_2").replace("_md3", "_3"))
-        if "ETH" in sid:
-            short += "*"
-        labels.append(short)
-
-    ax_a.barh(y_pos, nac_vals, color=cols, edgecolor=BLACK, linewidth=0.50)
-    for idx, (val, qlo, qhi) in enumerate(zip(nac_vals, q_mins, q_maxs)):
-        if qhi > 0:
-            ax_a.plot([qlo, qhi], [idx, idx], color=BLACK, lw=1.0, zorder=4)
-            ax_a.plot([qlo, qlo], [idx - 0.18, idx + 0.18], color=BLACK, lw=0.85, zorder=4)
-            ax_a.plot([qhi, qhi], [idx - 0.18, idx + 0.18], color=BLACK, lw=0.85, zorder=4)
-
-    prev_fam = None
-    for idx, sid in enumerate(ok_ids):
-        fam = systems[sid]["family"]
-        if prev_fam is not None and fam != prev_fam:
-            ax_a.axhline(idx - 0.5, color=LIGHT_GRAY, linestyle="--", linewidth=0.70)
-        prev_fam = fam
-    ax_a.set_yticks(y_pos); ax_a.set_yticklabels(labels, fontsize=8.0); ax_a.invert_yaxis()
-    ax_a.set_xlabel("Single-frame hit probability $p_i$ (%)")
-    ax_a.set_xlim(0, 90.0)
-    tag_panel(ax_a, "a", "Single-frame hit probability", x_let=-0.24, y=1.15)
-
-    for idx, (val, qhi, is_st) in enumerate(zip(nac_vals, q_maxs, static_flags)):
-        marker = "[F0]" if is_st else ""
-        mcol = INK_VERMILION if is_st else BLACK
-        ax_a.text(max(val, qhi) + 0.9, idx, f"{val:.1f}% {marker}".rstrip(), va="center", fontsize=8.0,
-                  color=mcol, fontweight="bold" if is_st else "normal")
-
-    ch_dpg = next(iter(systems["PLA2G15_DPG_md1"]["evaluation"]["nac_channels"].values()))
-    p_dpg = ch_dpg["nac_count"] / systems["PLA2G15_DPG_md1"]["evaluation"]["n_frames"]
-    ch_erl = next(iter(systems["AOX1_ERL_tail_md1"]["evaluation"]["nac_channels"].values()))
-    p_erl = ch_erl["nac_count"] / systems["AOX1_ERL_tail_md1"]["evaluation"]["n_frames"]
-    p_a67 = aud_3u7q["3U7Q_E2_A67_md1"]["symmetry_definitions"]["dual_sym_60_120"]["nac_count"] / aud_3u7q["3U7Q_E2_A67_md1"]["n_frames"]
-    miss_ge1 = 100.0 * (1.0 - p_dpg * p_erl * p_a67)
-    miss_all3 = 100.0 * ((1.0 - p_dpg) * (1.0 - p_erl) * (1.0 - p_a67))
-
-    ax_a.text(
-        0.985, 0.81,
-        f"[F0] = Frame-0 hit (0/3 high-$p_i$)\nMiss ≥1 of 3: {miss_ge1:.2f}%\nMiss all 3: {miss_all3:.2f}%\nWhiskers: Q1–Q4 range",
-        transform=ax_a.transAxes, ha="right", va="top", fontsize=7.9, color=CHARCOAL,
-    )
-
-    # --- b: Family-faceted phase maps ---
-    b_gs = gs[0, 1].subgridspec(1, 3, wspace=0.18)
-    facets = [
-        ("PLA2G15", "PLA2G15\n(O$\\gamma$→C, prot)", (-13.2, -3.5), [-10, -5], {
-            "DPG_md1": (6, -3), "R22_md1": (6, -12), "B23_md1": (6, 7), "B23_md2": (6, -14),
-        }),
-        ("AOX1", "AOX1\n(□ head C2, ○ SO→CET)", (-10.5, 14.5), [-10, 0, 10], {
-            "ERL_md1": (-10, -14), "E2M_md1": (-14, -14), "ETH_md1": (-10, 9),
-            "ERL_tail_md1": (5, -4), "ETH_tail_md1": (5, -2), "E2M_tail_md1": (5, -3),
-        }),
-        ("3U7Q_Nitrogenase", "3U7Q\n(CO$_2$:C, prot)", (-10.6, 8.2), [-10, 0], {
-            "A67_md1": (-34, -14), "WT_md1": (-22, -13), "DM_md2": (10, -2),
-            "DM_md1": (6, -4), "WT_md2": (6, -4), "WT_md3": (6, 6), "Q192_md1": (-10, -14),
-        }),
-    ]
-    for f_idx, (fam, f_title, xlims, xticks_f, offs) in enumerate(facets):
-        ax_f = fig.add_subplot(b_gs[0, f_idx])
-        col = fam_cols[fam]
-        for sid in ok_ids:
-            rec = systems[sid]
-            if rec["family"] != fam:
-                continue
-            ev = rec["evaluation"]
-            _, ch = next(iter(ev["nac_channels"].items()))
-            _, ax1 = next(iter(ev["lef_axes"].items()))
-            short = (sid.replace("PLA2G15_", "").replace("AOX1_", "").replace("3U7Q_E2_", "")
-                     .replace("_md1", "").replace("_md2", "_2").replace("_md3", "_3").replace("_tail", "_t"))
-            key_off = sid.replace("PLA2G15_", "").replace("AOX1_", "").replace("3U7Q_E2_", "")
-            dx, dy = offs.get(key_off, (5, 2))
-            mk = "s" if (fam == "AOX1" and "tail" not in sid) else "o"
-
-            if fam == "3U7Q_Nitrogenase":
-                a3 = aud_3u7q[sid]; sd = a3["symmetry_definitions"]["dual_sym_60_120"]
-                f_d = sd["nac_count"] / a3["n_frames"]
-                x, y = sd["E_prot_only_eps4_nac_median"], -RT310 * math.log(f_d)
-                ax_f.scatter([x], [y], s=46, marker=mk, color=col, edgecolor=BLACK, lw=0.65, zorder=4)
-            else:
-                dg = ch["dG_conf_kcal"]
-                e_src = ax1.get("nac_frames_E_parallel_MV_cm")
-                fb_src = ax1.get("clean_frames_E_parallel_MV_cm") or ax1["all_frames_E_parallel_MV_cm"]
-                if dg is not None and e_src and e_src["median"] is not None:
-                    x, y = e_src["median"] / EPS, dg
-                    ax_f.scatter([x], [y], s=46, marker=mk, color=col, edgecolor=BLACK, lw=0.65, zorder=4)
-                elif fb_src["median"] is not None:
-                    x, y = fb_src["median"] / EPS, 5.2
-                    ax_f.scatter([x], [y], s=46, marker=mk, facecolors="white", edgecolors=col, lw=1.35, zorder=4)
-                else:
-                    continue
-            ax_f.annotate(short, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=8.0, color=BLACK,
-                          arrowprops=dict(arrowstyle="-", color=BLACK, lw=0.50) if abs(dx) > 15 or abs(dy) > 10 else None, zorder=5)
-
-        ax_f.axhline(5.2, color=MID_GRAY, linestyle=":", lw=0.75)
-        ax_f.axvline(0.0, color=MID_GRAY, linestyle=":", lw=0.75)
-        ax_f.set_xlim(*xlims); ax_f.set_ylim(-0.2, 5.95)
-        ax_f.set_xticks(xticks_f)
-        ax_f.set_xticklabels([fmt_minus(str(t)) for t in xticks_f])
-        ax_f.set_title(f_title, fontsize=8.2, fontweight="bold", color=BLACK, pad=4)
-        ax_f.set_xlabel("$E_\\parallel$ (MV/cm)")
-        if f_idx == 0:
-            ax_f.set_ylabel("$-RT\\ln f$ (kcal/mol, 310 K)")
-            tag_panel(ax_f, "b", "Occupancy–field maps", x_let=-0.26, y=1.15, x_tit=0.0)
-            ax_f.scatter([], [], s=34, color=CHARCOAL, edgecolor=BLACK, lw=0.6, label="Hit median")
-            ax_f.scatter([], [], s=34, facecolors="white", edgecolors=CHARCOAL, lw=1.2, label="0-hit cap (5.2)")
-            ax_f.legend(frameon=False, fontsize=7.8, loc="center right", handletextpad=0.2)
-        else:
-            ax_f.set_yticklabels([])
-
-    # --- c: Top residue field drivers ---
-    showcase = [
-        ("PLA2G15_DPG_md1", "PLA2G15 · DPG\n(NAC, prot)"),
-        ("AOX1_ERL_tail_md1", "AOX1 · ERL_t\n(NAC, +cof)"),
-        ("3U7Q_E2_WT_md1", "3U7Q · WT1\n(dual-O, prot)"),
-        ("3U7Q_E2_A67_md1", "3U7Q · V70A\n(dual-O, prot)"),
-    ]
-    sub_gs = gs[1, :].subgridspec(1, 4, wspace=0.58)
-    u7q_top = aud_v23["u7q_dual60_top_residues"]
-    for k, (sid, title) in enumerate(showcase):
-        ax_c = fig.add_subplot(sub_gs[0, k])
-        if sid in u7q_top:
-            comb = u7q_top[sid]["top_pos"] + u7q_top[sid]["top_neg"][::-1]
-            r_names = [r["residue"] for r in comb]; r_vals = [r["mean_eps4"] for r in comb]
-        else:
-            ev = systems[sid]["evaluation"]; _, ax1 = next(iter(ev["lef_axes"].items()))
-            comb = (ax1.get("nac_top_positive_residues") or ax1["top_positive_residues"])[:4] + \
-                   (ax1.get("nac_top_negative_residues") or ax1["top_negative_residues"])[:4][::-1]
-            r_names = [r["residue"] for r in comb]; r_vals = [r["mean_E_parallel_MV_cm"] / EPS for r in comb]
-        r_cols = [INK_NAVY if v >= 0 else INK_VERMILION for v in r_vals]
-        yy = np.arange(len(r_names))
-        ax_c.barh(yy, r_vals, color=r_cols, edgecolor=BLACK, linewidth=0.45)
-        ax_c.axvline(0.0, color=BLACK, linewidth=0.65)
-        ax_c.set_yticks(yy); ax_c.set_yticklabels(r_names, fontsize=8.0); ax_c.invert_yaxis()
-        ax_c.set_xlabel("$E_\\parallel$ (MV/cm)")
-        ax_c.set_title(title, fontsize=8.2, fontweight="bold", color=BLACK, pad=4)
-        if k == 0:
-            tag_panel(ax_c, "c", "Top residue electric-field drivers", x_let=-0.42, y=1.18, x_tit=0.0)
-
-    _save(fig, "fig5_nature.png")
-
-
-# ==============================================================================
-# FIGURE 6 (De-AI Nature Edition): Monomeric IsPETase Pre-MD & Bound-State (a-d)
 # ==============================================================================
 def make_fig6_nature() -> None:
     apply_academic_rc()
@@ -850,7 +403,7 @@ def make_fig6_nature() -> None:
 
 
 # ==============================================================================
-# FIGURE S1 (De-AI Nature Edition): Explicit 5 Å & 8 Å Water-Shell LEF Ablation
+# FIGURE S1: Explicit 5 Å & 8 Å Water-Shell LEF Ablation
 # ==============================================================================
 def make_figS1_nature() -> None:
     apply_academic_rc()
@@ -966,31 +519,17 @@ def make_figS1_nature() -> None:
     _save(fig, "figS1_nature.png")
 
 
-def main() -> int:
-    # 1. De-AI Figure 1 -> officially promoted to fig1_nature.png
-    plot_fig1_nature_deai.main()
-    shutil.copy2(OUT_DIR / "fig1_nature_deai.png", OUT_DIR / "fig1_nature.png")
-    print(f"[OK] Promoted de-AI Figure 1 -> {OUT_DIR / 'fig1_nature.png'}")
 
-    # Load verified datasets for Figures 2-6 & Figure S1
-    systems = json.loads(DETAILS.read_text(encoding="utf-8"))["systems"]
-    aud_3u7q = json.loads(AUD_3U7Q.read_text(encoding="utf-8"))
-    aud_aox = json.loads(AUD_AOX1.read_text(encoding="utf-8"))
-    aud_pla = json.loads(AUD_PLA.read_text(encoding="utf-8"))
-    aud_v23 = json.loads(AUD_V23.read_text(encoding="utf-8"))
-    npz_pla = np.load(NPZ_PLA)
-    npz_gb = np.load(NPZ_GB)
-    with CSV_OUTER.open("r", encoding="utf-8") as fh:
-        outer_rows = list(csv.DictReader(fh))
-
-    make_fig2_nature(npz_gb, aud_v23, outer_rows)
-    make_fig3_nature(systems, aud_pla, npz_pla, aud_v23)
-    make_fig4_nature(systems, aud_aox, aud_v23)
-    make_fig5_nature(systems, aud_pla, aud_3u7q, aud_v23)
+def main():
+    def load(p):
+        return json.loads(p.read_text(encoding='utf-8'))
+    systems = load(DETAILS)['systems']
+    audit = load(AUD_V23)
+    with np.load(NPZ_PLA,allow_pickle=False) as pla:
+        make_fig3_nature(systems, load(AUD_PLA), pla, audit)
+    make_fig4_nature(systems, load(AUD_AOX1), audit)
     make_fig6_nature()
     make_figS1_nature()
-    return 0
-
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

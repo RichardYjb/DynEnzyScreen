@@ -2,50 +2,57 @@
 
 **How Encounter Sampling Changes Electric-Field Comparisons in Enzyme Simulations**
 
-*Jiabin Yin\*, Bin Zhu, Xiangyang Chen\**  
+Jiabin Yin\*, Bin Zhu, Xiangyang Chen\*
+
 Frontiers Science Center for Transformative Molecules (FSCTM), Shanghai Key Laboratory for Molecular Engineering of Chiral Drugs, State Key Laboratory of Synergistic Chem-Bio Synthesis, School of Chemistry and Chemical Engineering, Zhangjiang Institute for Advanced Study, Shanghai Jiao Tong University, Shanghai, 200240, China.
 
----
+DynEnzyScreen checks whether substrate approach geometry and the choice of averaging unit affect comparisons between enzyme variants or substrates. The study covers 32 unique molecular dynamics trajectories and 58,119 frames across nitrogenase, human PLA2G15, human AOX1 and IsPETase. It supports selection of structures for QM/MM calculations. It does not predict catalytic rates.
 
-## Overview
+## Reproduce the public analysis
 
-`DynEnzyScreen` is a reproducible computational geometry-and-electrostatics diagnostic protocol evaluated across **32 unique main-cohort MD trajectories (58,119 verified frames)** spanning four enzyme systems (**nitrogenase 3U7Q**, **human PLA2G15**, **human AOX1**, and **monomeric *Is*PETase**), supplemented by 16 archival 200 ns nitrogenase completion records and 3 expanded qualifying no-exit trajectories.
+Use a clean Python 3.12 environment. From the repository root, run
 
-Key diagnostics included in this repository:
-- **Radial sub-shell stratification & cumulative $J(R)$ curves** exposing opposite approach shells behind matched 4.50 Å occupancies;
-- **Encounter-unit vs frame-level electric-field reweighting** governed by the sample covariance identity $\bar{E}_{\mathrm{frame}} - \bar{E}_{\mathrm{bout}} = \mathrm{Cov}(h_b, e_b)/\bar{h}$ and paired leave-one-trajectory-out (LOO) audits;
-- **Frame-matched 2.40 Å pocket excluded-volume rotational references** ($SO(3)$ grids);
-- **Additive whole-residue, backbone/side-chain, cofactor, probe-placement, and matched-mask explicit 5 Å / 8 Å water-shell LEF decompositions**;
-- **Stage-resolved pre-MD relaxation tracking** (`inpcrd` → `min1` → `min2` → `heat` → `eq1a` → `eq1` → `eq2` → `prod_frame0`).
-
-## Repository Contents
-
-All **34 locally verified artifacts** listed in Supporting Information **Table S6** (`manuscript/SI_Tables_and_Provenance.md`) are included with exact SHA-256 checksums:
-- `dynenzy_core.py`, `dynenzy_amber.py`: Core geometry, additive LEF projection, and read-only AMBER `cpptraj` export utilities.
-- `configs/`: Benchmark TOML manifests (`benchmark_v1_1.toml`, `benchmark_petase_v1.toml`).
-- `results/phase2_audits/`: Archived per-frame `.npz` bundles (`3u7q_group_b_per_frame.npz`, `3u7q_extra_noexit_per_frame.npz`, `pla2g15_2d_dist_ang.npz`), CSVs (`outer_shell.csv`, `radial_bins.csv`), and audit JSON receipts.
-- `scripts/`: Standalone recomputation and figure scripts (`run_round3_audits.py`, `orientation_audit.py`, `export_group_b_per_frame_npz.py`, `plot_fig1_nature_deai.py`, `build_nature_figures_suite.py`).
-- `reproduce_all_audits.py`: Entry point for strictly read-only verification and HPC command printout.
-
-## Quick-Start Offline Verification
-
-Install Python dependencies (`Python >= 3.10`):
-```bash
-pip install -r requirements.txt
+```sh
+python -m pip install -r requirements.txt
+python reproduce_all_audits.py --rebuild
 ```
 
-Verify per-frame NPZ checksums and recompute all resampling, radial-shell, 9-pair LOO, 63-subbin LOO, and orientation statistics offline (no raw `.nc` trajectories required):
-```bash
-python scripts/export_group_b_per_frame_npz.py --verify-local
-python scripts/run_round3_audits.py --data-dir results/phase2_audits
-python scripts/orientation_audit.py
+The analysis runs offline after installation. A new `reproduced/` directory contains numerical tables, the reconstructed SI data tables, Figures 1–6, Figure S1, the TOC graphic and `verification.json`. Re-running selects a new directory. To check the numerical results without retaining outputs, run `python reproduce_all_audits.py --verify-only`.
+
+The driver verifies all **34 available Table S6 files** and recalculates results from archived arrays and analysis records. Six upstream items have archived checksums only. See [scope, inputs and rendering details](ENVIRONMENT.md) and the [quantitative tables](manuscript/SI_Tables_and_Provenance.md). Raw trajectories and private author documents are outside the public build.
+
+## What to check
+
+For the six selected nitrogenase trajectories at a 4.50 Å distance threshold and 0.5 ns gap, the V70A minus V70A/H195Q field contrasts are
+
+| Weighting across runs | By frame (MV/cm) | By encounter (MV/cm) | Lower after reweighting in paired omissions | Sign changes in paired omissions |
+|---|---:|---:|---:|---:|
+| Equal trajectory weights | +1.22 | −1.04 | 9/9 | 1/9 |
+| Pooled | +2.47 | −2.47 | 8/9 | 3/9 |
+
+The three additional qualifying runs, taken alone, shift from −1.87 to −0.77 MV/cm under equal run weighting. In the combined sample, 40 overlapping subsets of three runs per variant all show a decrease. The final contrast is negative in 29 subsets and changes sign in 9.
+
+| Output | Content |
+|---|---|
+| `statistics/grid.csv` | 68 cutoff–gap combinations, additional and expanded samples, and 612 paired omissions |
+| `statistics/subsets.csv` | All 40 balanced subsets and both weighting conventions |
+| `statistics/boundary.csv`, `statistics/duration.csv` | Boundary exclusions, covariance and alternative duration weights |
+| `statistics/radial_splits.csv`, `statistics/shell_decomposition.csv` | 14 split boundaries and the composition and within-shell contributions |
+| `statistics/pla_geometry.csv` | PLA2G15 occupancy and distance-matched angle tests |
+| `round3.json`, `orientation/`, `ablation_summary.json` | Resampling, angular distributions, radial bins and ablation results |
+| `figures/`, `SI_Tables_and_Provenance.md` | Reconstructed illustrations and supporting tables |
+
+For just the seven time-series tables, the following command requires only NumPy and an unused output directory.
+
+```sh
+python scripts/array_checks.py . my_tables
 ```
 
-Print the exact upstream HPC `cpptraj` / AMBER trajectory audit commands:
-```bash
-python reproduce_all_audits.py --print-hpc-commands
-```
+The numerical checks run independently of pixel-level comparisons. Rendering libraries and fonts can change image bytes. Use `--exact` only in the [reference environment](ENVIRONMENT.md#reference-rendering). A GitHub Actions workflow exercises the public rebuild on Linux.
 
-## License
+## Source map
 
-MIT License (see `LICENSE`).
+- [Public entry point](reproduce_all_audits.py) and [statistics](scripts/array_checks.py)
+- [Figure 1](scripts/rebuild_figure1.py), [Figures 2 and 5](scripts/rebuild_fig25.py), [Figures 3, 4, 6 and S1](scripts/build_nature_figures_suite.py), [TOC](plot_acs_toc_graphic.py)
+- [Input checksums](provenance/inputs.json), [original Table S6 digests](provenance/table_s6.json), [reference image digests](provenance/render_references.json)
+- [License](LICENSE)

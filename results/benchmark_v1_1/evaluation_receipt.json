@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "kind": "dynenzy_comparative_evaluation",
+  "config_sha256": "2f292bc8ad04ce8e5adbc47f3b580bafbe3604b472c5679b716d247f82fd1d07",
+  "status": "passed",
+  "scope": "cross_enzyme_benchmark_v1_1",
+  "elapsed_seconds": 97,
+  "checks": [
+    {
+      "system_id": "PLA2G15_DPG_md1",
+      "status": "passed",
+      "frames": 1965
+    },
+    {
+      "system_id": "PLA2G15_R22_md1",
+      "status": "passed",
+      "frames": 1959
+    },
+    {
+      "system_id": "PLA2G15_B23_md1",
+      "status": "passed",
+      "frames": 1965
+    },
+    {
+      "system_id": "PLA2G15_B23_md2",
+      "status": "passed",
+      "frames": 2000
+    },
+    {
+      "system_id": "AOX1_ERL_md1",
+      "status": "passed",
+      "frames": 2000
+    },
+    {
+      "system_id": "AOX1_E2M_md1",
+      "status": "passed",
+      "frames": 2000
+    },
+    {
+      "system_id": "AOX1_ETH_md1",
+      "status": "passed",
+      "frames": 2000
+    },
+    {
+      "system_id": "AOX1_ERL_tail_md1",
+      "status": "passed",
+      "frames": 2000
+    },
+    {
+      "system_id": "AOX1_E2M_tail_md1",
+      "status": "passed",
+      "frames": 1900
+    },
+    {
+      "system_id": "AOX1_ETH_tail_md1",
+      "status": "passed",
+      "frames": 1800
+    },
+    {
+      "system_id": "3U7Q_E2_WT_md1",
+      "status": "passed",
+      "frames": 2000
+    },
+    {
+      "system_id": "3U7Q_E2_WT_md2",
+      "status": "passed",
+      "frames": 2000
+    },
+    {
+      "system_id": "3U7Q_E2_WT_md3",
+      "status": "passed",
+      "frames": 2000
+    },
+    {
+      "system_id": "3U7Q_E2_A67_md1",
+      "status": "passed",
+      "frames": 1806
+    },
+    {
+      "system_id": "3U7Q_E2_Q192_md1",
+      "status": "passed",
+      "frames": 724
+    },
+    {
+      "system_id": "3U7Q_E2_DM_md1",
+      "status": "passed",
+      "frames": 2000
+    },
+    {
+      "system_id": "3U7Q_E2_DM_md2",
+      "status": "passed",
+      "frames": 2000
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "benchmark_details.json",
+      "sha256": "6e99138140c4ce342973afb4d051d61b5983f0183014be6a34dc130aada1b515",
+      "bytes": 4446451,
+      "materialized": true
+    },
+    {
+      "path": "benchmark_summary.csv",
+      "sha256": "28b9592ccaaf92cb7297917aae3142a8a9747d18bfe6b316da9a36b0f7dd0181",
+      "bytes": 4747,
+      "materialized": true
+    },
+    {
+      "path": "benchmark_report.md",
+      "sha256": "830d5f00e1d7c7f5709d5d54bebd57930fcc911974b3401a9c471c33aada06ce",
+      "bytes": 4377,
+      "materialized": true
+    }
+  ]
+}

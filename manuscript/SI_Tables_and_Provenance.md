@@ -6,7 +6,7 @@
 
 - **Read-only trajectory discovery, residue-identity guards & upstream NPZ/water-shell exports (`dynenzy_amber.py`, `scripts/export_group_b_per_frame_npz.py`, `water_shell_lef_ablation.py`)**: Source AMBER trajectories are discovered according to TOML manifest rules (`completed_segments_strict` enforcing per-segment `complete.json` boundaries for AOX1 at `stride = 1`; `completed_segments` at `stride = 10` for PLA2G15; `explicit_files` at `stride = 1` for 3U7Q and IsPETase). After `cpptraj autoimage` and Cα alignment, solute exports (`stripped.prmtop`, Frame-0 `init.inpcrd`, `stripped_aligned.nc`) pass automated atom-count, residue-order, `%FLAG CHARGE` (`18.2223` scaling), and finite-coordinate checks. Because `cpptraj closest` reorders unbonded cofactors during explicit-water extraction (e.g., shifting nitrogenase `FE2` from residue 1027 to 1020), `water_shell_lef_ablation.py` (`python3 water_shell_lef_ablation.py --work-dir <work-dir> --check-full-water`) automatically builds `solute_wat40.prmtop`/`solute_wat40.nc` via `cpptraj closest 40 <center> noimage oxygen`, resolves `FE2` and `CO2` by unique residue name, and evaluates the `:WAT,HOH`-excluded dry environment (`E_env_only` in `Table S3`) alongside `+5 Å` and `+8 Å` water shells. Running `python scripts/export_group_b_per_frame_npz.py` (with no arguments or `--verify-local`; imports `SciPy` `scipy.io.netcdf_file`) verifies the exact SHA-256 digests and checksums of both archived bundles (`3u7q_group_b_per_frame.npz` [60 arrays; `V70A_data_md1`: 72 proximal, 12 hits, hit mean `+2.365907`, all-frame mean `−3.189241 MV/cm`] and `3u7q_extra_noexit_per_frame.npz` [15 arrays across `mutate_Ala/md4/attempt_011/md1.nc`, `double_mutate/md4/attempt_035/md1.nc`, and `double_mutate/md6/attempt_024/md1.nc`]), whereas `--build-solute-exports --export-npz` and `--build-extra-solute-exports --export-extra-npz` re-extract them from raw AMBER `.prmtop`/`.nc` coordinates (agreeing within floating-point `float32` NetCDF trajectory tolerance `max|ΔE| ≤ 2 × 10⁻⁴ MV/cm`, distinct from exact SHA-256 file-digest verification of the archived `.npz` files).
 - **JSON dielectric conventions & autocorrelation estimator (`dynenzy_core.py`, `run_phase2_audits.py`)**: The two `benchmark_details.json` receipts store raw projected fields at `ε_eff = 1`, whereas fields suffixed `eps4` in family-specific and water-shell audit JSONs are already scaled to `ε_eff = 4` (used strictly for uniform display, including explicit-water shells). For an `N`-frame distance or field series, normalized FFT autocorrelation pairs `(1, 2)` through `(2M − 1, 2M)` with `M = floor(min(floor(N/2), 500)/2) − 1` (lag `498` for `N = 2,000`; lag `360` for `N = 724`) are summed up to the last positive pair sum `S`, giving `τ_int = max(1, 1 + 2S)` and `N_eff = N / τ_int`.
-- **Offline rebuild scope & additional build inputs (`reproduce_all_audits.py`)**: Table S6 lists 34 locally verified files (9 core/audit/export Python scripts, 2 TOML configs, 18 JSON/CSV/MD receipts, 2 derived CSVs, and 3 per-frame `.npz` arrays including `3u7q_extra_noexit_per_frame.npz`) plus 6 upstream items documented by archived SHA-256 digests only. Together with the project's trajectory-preparation (`top_crd_pipeline/comparative_top_crd.py`), benchmarking (`run_benchmark_v1.py`), figure/table/manuscript build scripts, manuscript/cover-letter Markdown sources, and three archived receipt metadata files (`results/benchmark_v1_1/evaluation_receipt.json`, `results/external_petase_v1/evaluation_receipt.json`, and `external_petase/petase_top_crd_audit.json`; environment `Python 3.12.7`, `NumPy 2.0.2`, `SciPy 1.14.1`, `Matplotlib 3.9.3`, `Pillow 11.0.0`, `python-docx 1.2.0`), the offline workflow (`python reproduce_all_audits.py --rebuild`) rebuilds the figures and tables from archived inputs and recomputes per-frame statistics from the archived `.npz` arrays; it does not rerun the molecular dynamics simulations.
+- **Three-tier offline verification & rebuild scope (`reproduce_all_audits.py`)**: Table S6 lists 34 locally verified files (9 core/audit/export Python scripts, 2 TOML configs, 18 JSON/CSV/MD receipts, 2 derived CSVs, and 3 per-frame `.npz` arrays including `3u7q_extra_noexit_per_frame.npz`) plus 6 upstream items documented by archived SHA-256 digests only (verified environment: `Python 3.12.7`, `NumPy 2.0.2`, `SciPy 1.14.1`, `Matplotlib 3.9.3`, `Pillow 11.0.0`, `python-docx 1.2.0`). In the public GitHub archive (`https://github.com/RichardYjb/DynEnzyScreen`), the supplied scripts (`scripts/export_group_b_per_frame_npz.py --verify-local`, `scripts/run_round3_audits.py`, and `scripts/orientation_audit.py`) verify the archived `.npz` checksums and directly reproduce selected geometric, radial-bin, and PLA2G15 diagnostics, while the archived per-frame arrays (`3u7q_group_b_per_frame.npz` and `3u7q_extra_noexit_per_frame.npz`) also allow independent calculation of all Table S4C field contrasts and sensitivity analyses (68-setting cutoff-by-gap scan, 40-triplet subsets, 9-pair field LOO, covariance, and Kitagawa terms). Rebuilding the complete manuscript, figures, TOC graphics, and Word documents (`python reproduce_all_audits.py --rebuild`) additionally requires the companion figure/table/Word build scripts and manuscript inputs, while coordinate-level re-extraction requires the original AMBER `.prmtop`/`.nc`/`.rst7` files.
 
 ---
 
@@ -89,27 +89,27 @@
 
 | System ID | Assigned Class | Experimental / Mechanistic Basis & Preset Pose |
 |---|---|---|
-| `PLA2G15_DPG_md1` | High-occ. ref | Exp. active ref: DOPG primary sn-1 ester (fast glycerophospholipid [10,11]) |
+| `PLA2G15_DPG_md1` | High-occ. ref | Exp. active ref: DOPG primary sn-1 ester (fast glycerophospholipid [15,16]) |
 | `PLA2G15_R22_md1` | Lower-occ. (exploratory) | Exp. isomer: R,R-2,2'-BMP secondary sn-2 ester (differs in stereochem & site) |
-| `PLA2G15_B23_md1` | Lower-occ. (exploratory) | Exp. active S,S-2,3'-BMP primary sn-3' ester (rep 1; exploratory vs DPG [11]) |
-| `PLA2G15_B23_md2` | Lower-occ. (exploratory) | Exp. active S,S-2,3'-BMP primary sn-3' ester (rep 2; exploratory vs DPG [11]) |
-| `AOX1_ERL_md1` | Lower-occ. (control) | Preset head-in C2 oxidation pose (no C2 geometry met the criterion in this trajectory; compound is active experimentally [13]) |
-| `AOX1_E2M_md1` | Lower-occ. (preset ctrl) | Preset head-in geometry control (distance-only C2 approach; compound retains 0.21 min⁻¹ μM⁻¹ inactivation [13]) |
-| `AOX1_ETH_md1` | Lower-occ. (assay ctrl) | Preset head-in 4H-erlotinib saturated ethyl control (no observable AOX1 inactivation under Ref. 13 assay conditions) |
-| `AOX1_ERL_tail_md1` | High-occ. ref | Exp. active: alkyne-in erlotinib inactivator (0.43 min⁻¹ μM⁻¹ [13]) |
-| `AOX1_E2M_tail_md1` | Lower-occ. (lower active) | Exp. lower active: C2-Me alkyne analogue (0.21 min⁻¹ μM⁻¹, active inactivator [13]) |
-| `AOX1_ETH_tail_md1` | Lower-occ. (assay ctrl) | 4H-erlotinib saturated ethyl tail control (no alkyne; no observable AOX1 inactivation under Ref. 13 conditions) |
-| `3U7Q_E2_WT_md1` | Lower-occ. (exp. lower) | Exp. lower (~10% formate e⁻ flux [14]); unfiltered rep 1 |
-| `3U7Q_E2_WT_md2` | Lower-occ. (exp. lower) | Exp. lower (~10% formate e⁻ flux [14]); unfiltered rep 2 |
-| `3U7Q_E2_WT_md3` | Lower-occ. (exp. lower) | Exp. lower (~10% formate e⁻ flux [14]); unfiltered rep 3 |
-| `3U7Q_E2_A67_md1` | High-occ. ref | Exp. highest (~30% formate e⁻ flux [14]); archived unfiltered rep 1 |
-| `3U7Q_E2_Q192_md1` | Lower-occ. (exp. neg) | Exp. impaired (~0% formate e⁻ flux [14]); archived unfiltered rep 1 |
-| `3U7Q_E2_DM_md1` | Lower-occ. (exp. mid) | Exp. intermediate (~20% formate e⁻ flux [14]); unfiltered rep 1 (shared A∩B) |
-| `3U7Q_E2_DM_md2` | Lower-occ. (exp. mid) | Exp. intermediate (~20% formate e⁻ flux [14]); unfiltered rep 2 (shared A∩B) |
-| `3U7Q_E2_A67_unfilt_md2` | High-occ. (ext21 FN) | Exp. highest (~30% flux [14]); new unmonitored rep 2 (first saved >9 Å at 0.3 ns; 0 hits) |
-| `3U7Q_E2_A67_unfilt_md3` | High-occ. (ext21 FN) | Exp. highest (~30% flux [14]); new unmonitored rep 3 (frame 0 already >9 Å [0.0 ns]; 0 hits) |
-| `3U7Q_E2_Q192_unfilt_md2` | Lower-occ. (ext21 TN) | Exp. impaired (~0% flux [14]); new unmonitored rep 2 (first saved >9 Å at 0.8 ns; 0 hits) |
-| `3U7Q_E2_Q192_unfilt_md3` | Lower-occ. (ext21 TN) | Exp. impaired (~0% flux [14]); new unmonitored rep 3 (first saved >9 Å at 31.6 ns; 29 hits) |
+| `PLA2G15_B23_md1` | Lower-occ. (exploratory) | Exp. active S,S-2,3'-BMP primary sn-3' ester (rep 1; exploratory vs DPG [16]) |
+| `PLA2G15_B23_md2` | Lower-occ. (exploratory) | Exp. active S,S-2,3'-BMP primary sn-3' ester (rep 2; exploratory vs DPG [16]) |
+| `AOX1_ERL_md1` | Lower-occ. (control) | Preset head-in C2 oxidation pose (no C2 geometry met the criterion in this trajectory; compound is active experimentally [18]) |
+| `AOX1_E2M_md1` | Lower-occ. (preset ctrl) | Preset head-in geometry control (distance-only C2 approach; compound retains 0.21 min⁻¹ μM⁻¹ inactivation [18]) |
+| `AOX1_ETH_md1` | Lower-occ. (assay ctrl) | Preset head-in 4H-erlotinib saturated ethyl control (no observable AOX1 inactivation under Ref. 18 assay conditions) |
+| `AOX1_ERL_tail_md1` | High-occ. ref | Exp. active: alkyne-in erlotinib inactivator (0.43 min⁻¹ μM⁻¹ [18]) |
+| `AOX1_E2M_tail_md1` | Lower-occ. (lower active) | Exp. lower active: C2-Me alkyne analogue (0.21 min⁻¹ μM⁻¹, active inactivator [18]) |
+| `AOX1_ETH_tail_md1` | Lower-occ. (assay ctrl) | 4H-erlotinib saturated ethyl tail control (no alkyne; no observable AOX1 inactivation under Ref. 18 conditions) |
+| `3U7Q_E2_WT_md1` | Lower-occ. (exp. lower) | Exp. lower (~10% formate e⁻ flux [19]); unfiltered rep 1 |
+| `3U7Q_E2_WT_md2` | Lower-occ. (exp. lower) | Exp. lower (~10% formate e⁻ flux [19]); unfiltered rep 2 |
+| `3U7Q_E2_WT_md3` | Lower-occ. (exp. lower) | Exp. lower (~10% formate e⁻ flux [19]); unfiltered rep 3 |
+| `3U7Q_E2_A67_md1` | High-occ. ref | Exp. highest (~30% formate e⁻ flux [19]); archived unfiltered rep 1 |
+| `3U7Q_E2_Q192_md1` | Lower-occ. (exp. neg) | Exp. impaired (~0% formate e⁻ flux [19]); archived unfiltered rep 1 |
+| `3U7Q_E2_DM_md1` | Lower-occ. (exp. mid) | Exp. intermediate (~20% formate e⁻ flux [19]); unfiltered rep 1 (shared A∩B) |
+| `3U7Q_E2_DM_md2` | Lower-occ. (exp. mid) | Exp. intermediate (~20% formate e⁻ flux [19]); unfiltered rep 2 (shared A∩B) |
+| `3U7Q_E2_A67_unfilt_md2` | High-occ. (ext21 FN) | Exp. highest (~30% flux [19]); new unmonitored rep 2 (first saved >9 Å at 0.3 ns; 0 hits) |
+| `3U7Q_E2_A67_unfilt_md3` | High-occ. (ext21 FN) | Exp. highest (~30% flux [19]); new unmonitored rep 3 (frame 0 already >9 Å [0.0 ns]; 0 hits) |
+| `3U7Q_E2_Q192_unfilt_md2` | Lower-occ. (ext21 TN) | Exp. impaired (~0% flux [19]); new unmonitored rep 2 (first saved >9 Å at 0.8 ns; 0 hits) |
+| `3U7Q_E2_Q192_unfilt_md3` | Lower-occ. (ext21 TN) | Exp. impaired (~0% flux [19]); new unmonitored rep 3 (first saved >9 Å at 31.6 ns; 29 hits) |
 
 ### Table S2C. Human PLA2G15 (310.0 K) Joint NAC% Angle-Window Sensitivity (`d ≤ 3.5 Å`), Same-Distance Conditional Angle Rates & Post-Hoc Narrow Shells
 

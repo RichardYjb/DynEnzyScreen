@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kind": "dynenzy_comparative_evaluation",
+  "config_sha256": "fc5482865b38ac162584e11620b201e3fa049aa989457767fc1e20c5c805b56f",
+  "status": "passed",
+  "scope": "external_petase_benchmark_v1",
+  "elapsed_seconds": 2,
+  "checks": [
+    {
+      "system_id": "IsPETase_WT",
+      "status": "passed",
+      "frames": 1000
+    },
+    {
+      "system_id": "IsPETase_ThermoPETase",
+      "status": "passed",
+      "frames": 1000
+    },
+    {
+      "system_id": "IsPETase_DuraPETase",
+      "status": "passed",
+      "frames": 1000
+    },
+    {
+      "system_id": "IsPETase_FAST_PETase",
+      "status": "passed",
+      "frames": 1000
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "benchmark_details.json",
+      "sha256": "030e463a4c4ddff41ef2586b6bdb5dff72c2cfefd8aa6047bc39e13eb1ee7432",
+      "bytes": 187591,
+      "materialized": true
+    },
+    {
+      "path": "benchmark_summary.csv",
+      "sha256": "deb3ffbd8e3ad331840a76904c48b42b8010e047458bc9be7bed821b4a50fbba",
+      "bytes": 1399,
+      "materialized": true
+    },
+    {
+      "path": "benchmark_report.md",
+      "sha256": "34c32be31de956b8e0904fe5aba113993b560c69b6dfe8de7eb42a33cd06e7b2",
+      "bytes": 1540,
+      "materialized": true
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "schema": "dynenzy-petase-top-crd-audit-v1",
+  "invariants": {
+    "protein_ff": "leaprc.protein.ff14SB",
+    "ligand_ff": "leaprc.gaff2",
+    "water_model": "leaprc.water.tip3p",
+    "box": "solvateoct TIP3PBOX 12.0 iso",
+    "disulfides_1based": [
+      [
+        170,
+        206
+      ],
+      [
+        240,
+        256
+      ]
+    ],
+    "catalytic_triad_1based": {
+      "Ser160": 127,
+      "Asp206": 173,
+      "His237_HID": 204
+    },
+    "ligand_res_1based": 257,
+    "HMT_mol2_sha256": "70c01b735e9d143c3eb2446900600f3cdb6158d88ad5fd1fb817716ad839b53a",
+    "HMT_frcmod_sha256": "0fd60477dde94954a90a82e758747fa7c9e47ae8cc7c7bddefc5be72cbaf7843"
+  },
+  "variants": {
+    "WT": {
+      "dry_atoms": 3725,
+      "dry_net_charge_e": 6.998,
+      "solv_atoms": 40593,
+      "solv_residues": 12551,
+      "solv_net_charge_e": -0.002,
+      "box": [
+        83.7760279,
+        83.7760279,
+        83.7760279,
+        109.471219,
+        109.471219,
+        109.471219
+      ],
+      "dry_prmtop_sha256": "314c3f2631dc23414323c0a2247829261393818a923e3d88f13accaa265dba6f",
+      "solv_prmtop_sha256": "9cb958563557316b3d9ac8b5c64c622a919050179c771976d50cf140f8207573",
+      "solv_inpcrd_sha256": "f8c6417a44dc22785e51749182c48f6607be03399ad3d28b4002c0576d4f5434",
+      "gates": {
+        "charge_integer_gate": "passed",
+        "coords_finite": "passed",
+        "metal_clash_gate": "passed"
+      }
+    },
+    "ThermoPETase": {
+      "dry_atoms": 3720,
+      "dry_net_charge_e": 5.998,
+      "solv_atoms": 40200,
+      "solv_residues": 12421,
+      "solv_net_charge_e": -0.002,
+      "box": [
+        83.5419387,
+        83.5419387,
+        83.5419387,
+        109.471219,
+        109.471219,
+        109.471219
+      ],
+      "dry_prmtop_sha256": "2a80bcd710031039e07de6b9d7c4bede68661a510b525988eadbbdc9d6ea60cf",
+      "solv_prmtop_sha256": "2a1b3df3b8de80a5c73befb0885670a6940de7ea8a141502661fab93a76b9677",
+      "solv_inpcrd_sha256": "f850c036be4fe4a94ed6a699bcc026e55278d957e31185afdff874b51c7450b1",
+      "gates": {
+        "charge_integer_gate": "passed",
+        "coords_finite": "passed",
+        "metal_clash_gate": "passed"
+      }
+    },
+    "DuraPETase": {
+      "dry_atoms": 3736,
+      "dry_net_charge_e": 5.998,
+      "solv_atoms": 39784,
+      "solv_residues": 12277,
+      "solv_net_charge_e": -0.002,
+      "box": [
+        83.1786454,
+        83.1786454,
+        83.1786454,
+        109.471219,
+        109.471219,
+        109.471219
+      ],
+      "dry_prmtop_sha256": "0ed91da8fd894c701beb8291c69a5e11580bcc70fbc9c62bee5d363eab959192",
+      "solv_prmtop_sha256": "8311a28e4b842427beab1f94e2faff5f58fc6c7725ca6552d0e086668433795b",
+      "solv_inpcrd_sha256": "3af972f3a9e83096e50bc7ccfdee345309340ccc618a7bb78ddbe893bb6c4c5e",
+      "gates": {
+        "charge_integer_gate": "passed",
+        "coords_finite": "passed",
+        "metal_clash_gate": "passed"
+      }
+    },
+    "FAST_PETase": {
+      "dry_atoms": 3721,
+      "dry_net_charge_e": 5.998,
+      "solv_atoms": 40213,
+      "solv_residues": 12425,
+      "solv_net_charge_e": -0.002,
+      "box": [
+        83.5129052,
+        83.5129052,
+        83.5129052,
+        109.471219,
+        109.471219,
+        109.471219
+      ],
+      "dry_prmtop_sha256": "796e324f51cb765517b8564514548fe9c704eabed826c66db33015193f95820b",
+      "solv_prmtop_sha256": "a0a4f51cebbe1393ecd29f6646fa9d25ae3116df277c8cc96660db2ff47094dd",
+      "solv_inpcrd_sha256": "01dff72f01db0b5a29d50cc1229d2e3ef851de7315008cddf399ddeac897a457",
+      "gates": {
+        "charge_integer_gate": "passed",
+        "coords_finite": "passed",
+        "metal_clash_gate": "passed"
+      }
+    }
+  },
+  "elapsed_seconds": 11.81
+}
