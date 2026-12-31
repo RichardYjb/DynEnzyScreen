@@ -1,0 +1,167 @@
+# Project P7: DynEnzyScreen — External Public Benchmark v1 (IsPETase 4 Variants)
+# Amber 1-based residue map (PDB 34..289 -> 1..256; HMT ligand -> 257):
+#   Ser160 = :127@OG | Tyr87 = :54@N | Met161 = :128@N | Asp206 = :173 | His237(HID) = :204
+#   HMT ester carbonyl = :257@C09, carbonyl oxygen = :257@O10, leaving oxygen = :257@O11
+
+[benchmark]
+name = "external_petase_benchmark_v1"
+temperature_K = 310.15
+cpptraj_bin = "/public/home/jbyin/software/ambertools26/bin/cpptraj"
+remote_work_root = "/public/home/jbyin/DynEnzyScreen_work/external_petase/analysis_v1"
+default_stride = 1
+
+[[systems]]
+id = "IsPETase_WT"
+family = "IsPETase"
+dimension = "external_enzyme_engineering"
+variant = "WT (6EQE, 1x baseline)"
+role = "baseline"
+stride = 1
+topology = "/public/home/jbyin/DynEnzyScreen_work/external_petase/systems/WT/WT_solv.prmtop"
+traj_mode = "explicit_files"
+traj_files = ["/public/home/jbyin/DynEnzyScreen_work/external_petase/md_runs/WT/prod_50ns.nc"]
+anchor_mask = ":1-257"
+solute_mask = ":1-257"
+align_mask = ":1-256@CA"
+lef_exclude_residues = [127, 257]
+
+  [[systems.nac_channels]]
+  name = "ser160_ester_attack"
+  primary = true
+  distances = [{ label = "OG_C09", res_a = 127, atom_a = "OG", res_b = 257, atom_b = "C09", max_A = 3.5 }]
+  angles = [{ label = "OG_C09_O10", res_a = 127, atom_a = "OG", res_b = 257, atom_b = "C09", res_c = 257, atom_c = "O10", min_deg = 90.0, max_deg = 120.0 }]
+
+  [[systems.lef_axes]]
+  name = "attack_OG_to_C"
+  res_a = 127
+  atom_a = "OG"
+  res_b = 257
+  atom_b = "C09"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "carbonyl_C_to_O"
+  res_a = 257
+  atom_a = "C09"
+  res_b = 257
+  atom_b = "O10"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 3.0
+
+[[systems]]
+id = "IsPETase_ThermoPETase"
+family = "IsPETase"
+dimension = "external_enzyme_engineering"
+variant = "ThermoPETase (6IJ6, S121E/D186H/R280A)"
+role = "candidate"
+stride = 1
+topology = "/public/home/jbyin/DynEnzyScreen_work/external_petase/systems/ThermoPETase/ThermoPETase_solv.prmtop"
+traj_mode = "explicit_files"
+traj_files = ["/public/home/jbyin/DynEnzyScreen_work/external_petase/md_runs/ThermoPETase/prod_50ns.nc"]
+anchor_mask = ":1-257"
+solute_mask = ":1-257"
+align_mask = ":1-256@CA"
+lef_exclude_residues = [127, 257]
+
+  [[systems.nac_channels]]
+  name = "ser160_ester_attack"
+  primary = true
+  distances = [{ label = "OG_C09", res_a = 127, atom_a = "OG", res_b = 257, atom_b = "C09", max_A = 3.5 }]
+  angles = [{ label = "OG_C09_O10", res_a = 127, atom_a = "OG", res_b = 257, atom_b = "C09", res_c = 257, atom_c = "O10", min_deg = 90.0, max_deg = 120.0 }]
+
+  [[systems.lef_axes]]
+  name = "attack_OG_to_C"
+  res_a = 127
+  atom_a = "OG"
+  res_b = 257
+  atom_b = "C09"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "carbonyl_C_to_O"
+  res_a = 257
+  atom_a = "C09"
+  res_b = 257
+  atom_b = "O10"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 3.0
+
+[[systems]]
+id = "IsPETase_DuraPETase"
+family = "IsPETase"
+dimension = "external_enzyme_engineering"
+variant = "DuraPETase (6KY5, 10-point mutant)"
+role = "candidate"
+stride = 1
+topology = "/public/home/jbyin/DynEnzyScreen_work/external_petase/systems/DuraPETase/DuraPETase_solv.prmtop"
+traj_mode = "explicit_files"
+traj_files = ["/public/home/jbyin/DynEnzyScreen_work/external_petase/md_runs/DuraPETase/prod_50ns.nc"]
+anchor_mask = ":1-257"
+solute_mask = ":1-257"
+align_mask = ":1-256@CA"
+lef_exclude_residues = [127, 257]
+
+  [[systems.nac_channels]]
+  name = "ser160_ester_attack"
+  primary = true
+  distances = [{ label = "OG_C09", res_a = 127, atom_a = "OG", res_b = 257, atom_b = "C09", max_A = 3.5 }]
+  angles = [{ label = "OG_C09_O10", res_a = 127, atom_a = "OG", res_b = 257, atom_b = "C09", res_c = 257, atom_c = "O10", min_deg = 90.0, max_deg = 120.0 }]
+
+  [[systems.lef_axes]]
+  name = "attack_OG_to_C"
+  res_a = 127
+  atom_a = "OG"
+  res_b = 257
+  atom_b = "C09"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "carbonyl_C_to_O"
+  res_a = 257
+  atom_a = "C09"
+  res_b = 257
+  atom_b = "O10"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 3.0
+
+[[systems]]
+id = "IsPETase_FAST_PETase"
+family = "IsPETase"
+dimension = "external_enzyme_engineering"
+variant = "FAST-PETase (7SH6, 5-point mutant)"
+role = "candidate"
+stride = 1
+topology = "/public/home/jbyin/DynEnzyScreen_work/external_petase/systems/FAST_PETase/FAST_PETase_solv.prmtop"
+traj_mode = "explicit_files"
+traj_files = ["/public/home/jbyin/DynEnzyScreen_work/external_petase/md_runs/FAST_PETase/prod_50ns.nc"]
+anchor_mask = ":1-257"
+solute_mask = ":1-257"
+align_mask = ":1-256@CA"
+lef_exclude_residues = [127, 257]
+
+  [[systems.nac_channels]]
+  name = "ser160_ester_attack"
+  primary = true
+  distances = [{ label = "OG_C09", res_a = 127, atom_a = "OG", res_b = 257, atom_b = "C09", max_A = 3.5 }]
+  angles = [{ label = "OG_C09_O10", res_a = 127, atom_a = "OG", res_b = 257, atom_b = "C09", res_c = 257, atom_c = "O10", min_deg = 90.0, max_deg = 120.0 }]
+
+  [[systems.lef_axes]]
+  name = "attack_OG_to_C"
+  res_a = 127
+  atom_a = "OG"
+  res_b = 257
+  atom_b = "C09"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "carbonyl_C_to_O"
+  res_a = 257
+  atom_a = "C09"
+  res_b = 257
+  atom_b = "O10"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 3.0

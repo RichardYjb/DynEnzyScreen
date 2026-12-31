@@ -1,0 +1,395 @@
+{
+  "estimator": "run_phase2_audits.estimate_neff: normalized FFT ACF consecutive pairs (1,2)..(2M-1,2M), M=min(N//2,500)//2-1 (up to pair (497,498) for N=2000; (359,360) for N=724), stopped before first non-positive pair sum; tau_int=max(1.0, 1+2S), n_eff=N/tau_int",
+  "group_b": {
+    "WT_md1": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.803,
+        "tau_int": 226.19,
+        "n_eff": 8.8,
+        "n_eff_int": 9
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.5089,
+        "tau_int": 36.55,
+        "n_eff": 54.7,
+        "n_eff_int": 55
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.803,
+        "tau_int": 226.19,
+        "n_eff": 8.8
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.5089,
+        "tau_int": 36.55,
+        "n_eff": 54.7
+      },
+      "diff_dist_neff": 0.0,
+      "diff_E_prot_neff": 0.0
+    },
+    "WT_md2": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.6465,
+        "tau_int": 53.8,
+        "n_eff": 37.2,
+        "n_eff_int": 37
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.6837,
+        "tau_int": 86.85,
+        "n_eff": 23.0,
+        "n_eff_int": 23
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.6465,
+        "tau_int": 53.8,
+        "n_eff": 37.2
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.6837,
+        "tau_int": 86.85,
+        "n_eff": 23.0
+      },
+      "diff_dist_neff": 0.0,
+      "diff_E_prot_neff": 0.0
+    },
+    "WT_md3": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.6019,
+        "tau_int": 215.28,
+        "n_eff": 9.3,
+        "n_eff_int": 9
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.2051,
+        "tau_int": 28.91,
+        "n_eff": 69.2,
+        "n_eff_int": 69
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.6019,
+        "tau_int": 215.28,
+        "n_eff": 9.3
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.2051,
+        "tau_int": 28.91,
+        "n_eff": 69.2
+      },
+      "diff_dist_neff": 0.0,
+      "diff_E_prot_neff": 0.0
+    },
+    "V70A_data_md1": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.4964,
+        "tau_int": 142.93,
+        "n_eff": 14.0,
+        "n_eff_int": 14
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.5817,
+        "tau_int": 97.95,
+        "n_eff": 20.4,
+        "n_eff_int": 20
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.4964,
+        "tau_int": 150.98,
+        "n_eff": 13.2
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.5817,
+        "tau_int": 97.95,
+        "n_eff": 20.4
+      },
+      "diff_dist_neff": 0.8,
+      "diff_E_prot_neff": 0.0
+    },
+    "V70A_data_md2": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.3679,
+        "tau_int": 100.02,
+        "n_eff": 20.0,
+        "n_eff_int": 20
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.5307,
+        "tau_int": 254.3,
+        "n_eff": 7.9,
+        "n_eff_int": 8
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.3679,
+        "tau_int": 100.02,
+        "n_eff": 20.0
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.5307,
+        "tau_int": 263.63,
+        "n_eff": 7.6
+      },
+      "diff_dist_neff": 0.0,
+      "diff_E_prot_neff": 0.3
+    },
+    "V70A_data_md3": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.3182,
+        "tau_int": 30.59,
+        "n_eff": 65.4,
+        "n_eff_int": 65
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.4593,
+        "tau_int": 137.64,
+        "n_eff": 14.5,
+        "n_eff_int": 15
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.3182,
+        "tau_int": 30.59,
+        "n_eff": 65.4
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.4593,
+        "tau_int": 137.64,
+        "n_eff": 14.5
+      },
+      "diff_dist_neff": 0.0,
+      "diff_E_prot_neff": 0.0
+    },
+    "DM_data_md1": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.6839,
+        "tau_int": 223.04,
+        "n_eff": 9.0,
+        "n_eff_int": 9
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.7635,
+        "tau_int": 241.67,
+        "n_eff": 8.3,
+        "n_eff_int": 8
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.6839,
+        "tau_int": 223.04,
+        "n_eff": 9.0
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.7635,
+        "tau_int": 241.67,
+        "n_eff": 8.3
+      },
+      "diff_dist_neff": 0.0,
+      "diff_E_prot_neff": 0.0
+    },
+    "DM_data_md2": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.7993,
+        "tau_int": 213.73,
+        "n_eff": 9.4,
+        "n_eff_int": 9
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.5892,
+        "tau_int": 82.85,
+        "n_eff": 24.1,
+        "n_eff_int": 24
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.7993,
+        "tau_int": 213.73,
+        "n_eff": 9.4
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.5892,
+        "tau_int": 82.85,
+        "n_eff": 24.1
+      },
+      "diff_dist_neff": 0.0,
+      "diff_E_prot_neff": 0.0
+    },
+    "DM_data_md3": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.3933,
+        "tau_int": 33.61,
+        "n_eff": 59.5,
+        "n_eff_int": 59
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.6692,
+        "tau_int": 293.83,
+        "n_eff": 6.8,
+        "n_eff_int": 7
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.3933,
+        "tau_int": 33.61,
+        "n_eff": 59.5
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.6692,
+        "tau_int": 321.76,
+        "n_eff": 6.2
+      },
+      "diff_dist_neff": 0.0,
+      "diff_E_prot_neff": 0.6
+    },
+    "H195Q_data_md1": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.6441,
+        "tau_int": 292.45,
+        "n_eff": 6.8,
+        "n_eff_int": 7
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.6165,
+        "tau_int": 239.07,
+        "n_eff": 8.4,
+        "n_eff_int": 8
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.6441,
+        "tau_int": 302.74,
+        "n_eff": 6.6
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.6165,
+        "tau_int": 239.21,
+        "n_eff": 8.4
+      },
+      "diff_dist_neff": 0.2,
+      "diff_E_prot_neff": 0.0
+    },
+    "H195Q_data_md2": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.6784,
+        "tau_int": 50.38,
+        "n_eff": 39.7,
+        "n_eff_int": 40
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.643,
+        "tau_int": 117.97,
+        "n_eff": 17.0,
+        "n_eff_int": 17
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.6784,
+        "tau_int": 50.38,
+        "n_eff": 39.7
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.643,
+        "tau_int": 117.97,
+        "n_eff": 17.0
+      },
+      "diff_dist_neff": 0.0,
+      "diff_E_prot_neff": 0.0
+    },
+    "H195Q_data_md3": {
+      "neff_dist": {
+        "n": 2000,
+        "rho1": 0.4961,
+        "tau_int": 112.65,
+        "n_eff": 17.8,
+        "n_eff_int": 18
+      },
+      "neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.5451,
+        "tau_int": 116.18,
+        "n_eff": 17.2,
+        "n_eff_int": 17
+      },
+      "archived_neff_dist": {
+        "n": 2000,
+        "rho1": 0.4961,
+        "tau_int": 129.52,
+        "n_eff": 15.4
+      },
+      "archived_neff_E_prot_only": {
+        "n": 2000,
+        "rho1": 0.5451,
+        "tau_int": 116.18,
+        "n_eff": 17.2
+      },
+      "diff_dist_neff": 2.4,
+      "diff_E_prot_neff": 0.0
+    }
+  },
+  "group_a_core_check": {
+    "3U7Q_E2_A67_md1": {
+      "neff_dist": {
+        "n": 1806,
+        "rho1": 0.9881,
+        "tau_int": 203.42,
+        "n_eff": 8.9
+      },
+      "archived_neff_dist": {
+        "n": 1806,
+        "rho1": 0.9881,
+        "tau_int": 203.42,
+        "n_eff": 8.9
+      }
+    },
+    "3U7Q_E2_Q192_md1": {
+      "neff_dist": {
+        "n": 724,
+        "rho1": 0.9865,
+        "tau_int": 208.98,
+        "n_eff": 3.5
+      },
+      "archived_neff_dist": {
+        "n": 724,
+        "rho1": 0.9865,
+        "tau_int": 208.98,
+        "n_eff": 3.5
+      }
+    }
+  }
+}

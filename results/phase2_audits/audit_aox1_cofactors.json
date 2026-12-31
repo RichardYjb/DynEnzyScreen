@@ -1,0 +1,872 @@
+{
+  "AOX1_ERL_md1": {
+    "variant": "ERL (head-in)",
+    "md_temp_K": 300.0,
+    "nac_count": 0,
+    "n_frames": 2000,
+    "dG_conf_300K_kcal": null,
+    "dG_conf_310K_kcal": null,
+    "non_aa_residues": [
+      "FES1339",
+      "FES1340",
+      "FES2679",
+      "FES2680",
+      "FAD2681",
+      "MOA2682",
+      "FAD2683",
+      "MOA2684",
+      "ERL2685"
+    ],
+    "axes": {
+      "hydride_H2_to_SO": {
+        "with_cofactors_clean_eps4": {
+          "n": 2000,
+          "mean": -6.8316,
+          "sd": 4.6289,
+          "median": -7.5604,
+          "iqr": 5.5943,
+          "p10": -12.0533,
+          "p25": -9.9126,
+          "p75": -4.3183,
+          "p90": -0.492
+        },
+        "protein_only_clean_eps4": {
+          "n": 2000,
+          "mean": -7.5151,
+          "sd": 4.7528,
+          "median": -8.2781,
+          "iqr": 5.6849,
+          "p10": -12.7887,
+          "p25": -10.7016,
+          "p75": -5.0167,
+          "p90": -0.9278
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "protein_only_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": -0.3081,
+          "FES1340": 0.2119,
+          "FES2679": 0.201,
+          "FES2680": 0.1683,
+          "FAD2681": -0.0026,
+          "FAD2683": -0.1064
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": null,
+          "FES1340": null,
+          "FES2679": null,
+          "FES2680": null,
+          "FAD2681": null,
+          "FAD2683": null
+        }
+      },
+      "alkyne_SO_to_CET": {
+        "with_cofactors_clean_eps4": {
+          "n": 2000,
+          "mean": 11.9371,
+          "sd": 4.4398,
+          "median": 12.5836,
+          "iqr": 4.8408,
+          "p10": 5.7885,
+          "p25": 9.8503,
+          "p75": 14.6911,
+          "p90": 16.919
+        },
+        "protein_only_clean_eps4": {
+          "n": 2000,
+          "mean": 10.4777,
+          "sd": 4.5226,
+          "median": 11.1071,
+          "iqr": 4.9258,
+          "p10": 4.3766,
+          "p25": 8.3727,
+          "p75": 13.2985,
+          "p90": 15.5287
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "protein_only_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": null,
+          "FES1340": null,
+          "FES2679": null,
+          "FES2680": null,
+          "FAD2681": null,
+          "FAD2683": null
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": null,
+          "FES1340": null,
+          "FES2679": null,
+          "FES2680": null,
+          "FAD2681": null,
+          "FAD2683": null
+        }
+      }
+    }
+  },
+  "AOX1_E2M_md1": {
+    "variant": "E2M (head-in, C2-Me blocked)",
+    "md_temp_K": 300.0,
+    "nac_count": 0,
+    "n_frames": 2000,
+    "dG_conf_300K_kcal": null,
+    "dG_conf_310K_kcal": null,
+    "non_aa_residues": [
+      "FES1339",
+      "FES1340",
+      "FES2679",
+      "FES2680",
+      "FAD2681",
+      "MOA2682",
+      "FAD2683",
+      "MOA2684",
+      "E2M2685"
+    ],
+    "axes": {
+      "c2_OR_to_C2": {
+        "with_cofactors_clean_eps4": {
+          "n": 2000,
+          "mean": 5.0519,
+          "sd": 18.0241,
+          "median": 11.0024,
+          "iqr": 33.3703,
+          "p10": -21.6927,
+          "p25": -13.1955,
+          "p75": 20.1748,
+          "p90": 24.9825
+        },
+        "protein_only_clean_eps4": {
+          "n": 2000,
+          "mean": 3.5236,
+          "sd": 17.1733,
+          "median": 8.3598,
+          "iqr": 31.7144,
+          "p10": -21.6974,
+          "p25": -13.6106,
+          "p75": 18.1038,
+          "p90": 22.8491
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "protein_only_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": 1.6143,
+          "FES1340": 0.4059,
+          "FES2679": 0.0419,
+          "FES2680": 0.0519,
+          "FAD2681": -0.1349,
+          "FAD2683": -0.0314
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": null,
+          "FES1340": null,
+          "FES2679": null,
+          "FES2680": null,
+          "FAD2681": null,
+          "FAD2683": null
+        }
+      },
+      "alkyne_SO_to_CET": {
+        "with_cofactors_clean_eps4": {
+          "n": 2000,
+          "mean": 4.5852,
+          "sd": 2.9454,
+          "median": 4.735,
+          "iqr": 3.4846,
+          "p10": 0.7976,
+          "p25": 2.9453,
+          "p75": 6.4299,
+          "p90": 8.0048
+        },
+        "protein_only_clean_eps4": {
+          "n": 2000,
+          "mean": 2.7601,
+          "sd": 2.8664,
+          "median": 2.8931,
+          "iqr": 3.3678,
+          "p10": -0.8371,
+          "p25": 1.1701,
+          "p75": 4.5379,
+          "p90": 6.1061
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "protein_only_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": null,
+          "FES1340": null,
+          "FES2679": null,
+          "FES2680": null,
+          "FAD2681": null,
+          "FAD2683": null
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": null,
+          "FES1340": null,
+          "FES2679": null,
+          "FES2680": null,
+          "FAD2681": null,
+          "FAD2683": null
+        }
+      }
+    }
+  },
+  "AOX1_ETH_md1": {
+    "variant": "ETH (head-in, 4H-erlotinib ethyl control)",
+    "md_temp_K": 300.0,
+    "nac_count": 0,
+    "n_frames": 2000,
+    "dG_conf_300K_kcal": null,
+    "dG_conf_310K_kcal": null,
+    "non_aa_residues": [
+      "FES1339",
+      "FES1340",
+      "FES2679",
+      "FES2680",
+      "FAD2681",
+      "MOA2682",
+      "FAD2683",
+      "MOA2684",
+      "ETH2685"
+    ],
+    "axes": {
+      "hydride_H2_to_SO": {
+        "with_cofactors_clean_eps4": {
+          "n": 2000,
+          "mean": 1.8911,
+          "sd": 3.6855,
+          "median": 1.8143,
+          "iqr": 5.0071,
+          "p10": -2.6119,
+          "p25": -0.6519,
+          "p75": 4.3551,
+          "p90": 6.6431
+        },
+        "protein_only_clean_eps4": {
+          "n": 2000,
+          "mean": 2.4378,
+          "sd": 3.6747,
+          "median": 2.3084,
+          "iqr": 4.9536,
+          "p10": -2.0729,
+          "p25": -0.1078,
+          "p75": 4.8458,
+          "p90": 7.2069
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "protein_only_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": -0.5933,
+          "FES1340": 0.0052,
+          "FES2679": 0.1871,
+          "FES2680": 0.1504,
+          "FAD2681": 0.0598,
+          "FAD2683": -0.0956
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": null,
+          "FES1340": null,
+          "FES2679": null,
+          "FES2680": null,
+          "FAD2681": null,
+          "FAD2683": null
+        }
+      },
+      "alkyne_SO_to_CET": {
+        "with_cofactors_clean_eps4": {
+          "n": 2000,
+          "mean": 3.4734,
+          "sd": 3.3499,
+          "median": 3.6446,
+          "iqr": 4.4465,
+          "p10": -0.9575,
+          "p25": 1.3308,
+          "p75": 5.7774,
+          "p90": 7.5004
+        },
+        "protein_only_clean_eps4": {
+          "n": 2000,
+          "mean": 1.4287,
+          "sd": 3.2942,
+          "median": 1.5938,
+          "iqr": 4.317,
+          "p10": -3.0575,
+          "p25": -0.6614,
+          "p75": 3.6556,
+          "p90": 5.4718
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "protein_only_nac_eps4": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "iqr": null,
+          "p10": null,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": null,
+          "FES1340": null,
+          "FES2679": null,
+          "FES2680": null,
+          "FAD2681": null,
+          "FAD2683": null
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": null,
+          "FES1340": null,
+          "FES2679": null,
+          "FES2680": null,
+          "FAD2681": null,
+          "FAD2683": null
+        }
+      }
+    }
+  },
+  "AOX1_ERL_tail_md1": {
+    "variant": "ERL_tail (alkyne-in)",
+    "md_temp_K": 300.0,
+    "nac_count": 442,
+    "n_frames": 2000,
+    "dG_conf_300K_kcal": 0.9,
+    "dG_conf_310K_kcal": 0.9304,
+    "non_aa_residues": [
+      "FES1339",
+      "FES1340",
+      "FES2679",
+      "FES2680",
+      "FAD2681",
+      "MOA2682",
+      "FAD2683",
+      "MOA2684",
+      "ERL2685"
+    ],
+    "axes": {
+      "alkyne_SO_to_CET": {
+        "with_cofactors_clean_eps4": {
+          "n": 1999,
+          "mean": 0.4696,
+          "sd": 3.7114,
+          "median": 0.9707,
+          "iqr": 5.5705,
+          "p10": -4.4262,
+          "p25": -2.1746,
+          "p75": 3.3959,
+          "p90": 4.9034
+        },
+        "protein_only_clean_eps4": {
+          "n": 1999,
+          "mean": -1.0078,
+          "sd": 3.8022,
+          "median": -0.438,
+          "iqr": 5.7494,
+          "p10": -6.0224,
+          "p25": -3.7607,
+          "p75": 1.9887,
+          "p90": 3.5291
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 442,
+          "mean": 3.5843,
+          "sd": 1.5851,
+          "median": 3.6329,
+          "iqr": 2.2031,
+          "p10": 1.6167,
+          "p25": 2.4285,
+          "p75": 4.6317,
+          "p90": 5.5359
+        },
+        "protein_only_nac_eps4": {
+          "n": 442,
+          "mean": 2.2056,
+          "sd": 1.5672,
+          "median": 2.2937,
+          "iqr": 2.1751,
+          "p10": 0.2563,
+          "p25": 1.0459,
+          "p75": 3.2209,
+          "p90": 4.1517
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": 1.3557,
+          "FES1340": 0.3938,
+          "FES2679": -0.18,
+          "FES2680": -0.1291,
+          "FAD2681": -0.1945,
+          "FAD2683": 0.075
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": 1.4045,
+          "FES1340": 0.3857,
+          "FES2679": -0.1727,
+          "FES2680": -0.1244,
+          "FAD2681": -0.1873,
+          "FAD2683": 0.0729
+        }
+      },
+      "alkyne_probe_CET": {
+        "with_cofactors_clean_eps4": {
+          "n": 2000,
+          "mean": 5.7316,
+          "sd": 2.3481,
+          "median": 5.4332,
+          "iqr": 2.9442,
+          "p10": 3.0416,
+          "p25": 4.0848,
+          "p75": 7.029,
+          "p90": 8.9575
+        },
+        "protein_only_clean_eps4": {
+          "n": 2000,
+          "mean": 4.3532,
+          "sd": 2.3301,
+          "median": 4.0395,
+          "iqr": 2.9073,
+          "p10": 1.7237,
+          "p25": 2.7361,
+          "p75": 5.6434,
+          "p90": 7.5619
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 442,
+          "mean": 5.1316,
+          "sd": 1.4503,
+          "median": 5.1454,
+          "iqr": 1.8342,
+          "p10": 3.3574,
+          "p25": 4.1943,
+          "p75": 6.0286,
+          "p90": 6.9509
+        },
+        "protein_only_nac_eps4": {
+          "n": 442,
+          "mean": 3.7533,
+          "sd": 1.4742,
+          "median": 3.7692,
+          "iqr": 1.88,
+          "p10": 2.0168,
+          "p25": 2.7786,
+          "p75": 4.6586,
+          "p90": 5.6284
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": 1.3359,
+          "FES1340": 0.4376,
+          "FES2679": -0.1858,
+          "FES2680": -0.1306,
+          "FAD2681": -0.1977,
+          "FAD2683": 0.0751
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": 1.3709,
+          "FES1340": 0.4281,
+          "FES2679": -0.1768,
+          "FES2680": -0.1252,
+          "FAD2681": -0.1915,
+          "FAD2683": 0.0727
+        }
+      }
+    }
+  },
+  "AOX1_E2M_tail_md1": {
+    "variant": "E2M_tail (alkyne-in, C2-Me)",
+    "md_temp_K": 300.0,
+    "nac_count": 2,
+    "n_frames": 1900,
+    "dG_conf_300K_kcal": 4.0876,
+    "dG_conf_310K_kcal": 4.2259,
+    "non_aa_residues": [
+      "FES1339",
+      "FES1340",
+      "FES2679",
+      "FES2680",
+      "FAD2681",
+      "MOA2682",
+      "FAD2683",
+      "MOA2684",
+      "E2M2685"
+    ],
+    "axes": {
+      "alkyne_SO_to_CET": {
+        "with_cofactors_clean_eps4": {
+          "n": 1771,
+          "mean": 5.7571,
+          "sd": 4.6195,
+          "median": 5.6319,
+          "iqr": 6.1795,
+          "p10": -0.0647,
+          "p25": 2.4493,
+          "p75": 8.6288,
+          "p90": 11.7921
+        },
+        "protein_only_clean_eps4": {
+          "n": 1771,
+          "mean": 4.6329,
+          "sd": 4.7277,
+          "median": 4.435,
+          "iqr": 6.289,
+          "p10": -1.2312,
+          "p25": 1.2301,
+          "p75": 7.5191,
+          "p90": 10.8996
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 2,
+          "mean": 1.9725,
+          "sd": 1.1726,
+          "median": 1.9725,
+          "iqr": 0.8291,
+          "p10": 1.3092,
+          "p25": 1.558,
+          "p75": 2.3871,
+          "p90": 2.6358
+        },
+        "protein_only_nac_eps4": {
+          "n": 2,
+          "mean": 0.6677,
+          "sd": 1.0113,
+          "median": 0.6677,
+          "iqr": 0.7151,
+          "p10": 0.0956,
+          "p25": 0.3101,
+          "p75": 1.0252,
+          "p90": 1.2398
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": 1.2544,
+          "FES1340": 0.3729,
+          "FES2679": -0.1676,
+          "FES2680": -0.1213,
+          "FAD2681": -0.1953,
+          "FAD2683": 0.0702
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": 1.2924,
+          "FES1340": 0.4795,
+          "FES2679": -0.1656,
+          "FES2680": -0.1129,
+          "FAD2681": -0.2508,
+          "FAD2683": 0.0623
+        }
+      },
+      "alkyne_probe_CET": {
+        "with_cofactors_clean_eps4": {
+          "n": 1900,
+          "mean": 3.3769,
+          "sd": 4.0119,
+          "median": 3.6943,
+          "iqr": 5.2721,
+          "p10": -1.8877,
+          "p25": 0.9967,
+          "p75": 6.2688,
+          "p90": 8.163
+        },
+        "protein_only_clean_eps4": {
+          "n": 1900,
+          "mean": 2.2691,
+          "sd": 3.9339,
+          "median": 2.5269,
+          "iqr": 5.2032,
+          "p10": -2.9154,
+          "p25": -0.0894,
+          "p75": 5.1138,
+          "p90": 7.0189
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 2,
+          "mean": 6.9052,
+          "sd": 0.1569,
+          "median": 6.9052,
+          "iqr": 0.1109,
+          "p10": 6.8165,
+          "p25": 6.8498,
+          "p75": 6.9607,
+          "p90": 6.994
+        },
+        "protein_only_nac_eps4": {
+          "n": 2,
+          "mean": 5.6488,
+          "sd": 0.0475,
+          "median": 5.6488,
+          "iqr": 0.0336,
+          "p10": 5.622,
+          "p25": 5.632,
+          "p75": 5.6656,
+          "p90": 5.6757
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": 1.2201,
+          "FES1340": 0.4055,
+          "FES2679": -0.1719,
+          "FES2680": -0.121,
+          "FAD2681": -0.1971,
+          "FAD2683": 0.0696
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": 1.233,
+          "FES1340": 0.4878,
+          "FES2679": -0.169,
+          "FES2680": -0.1115,
+          "FAD2681": -0.2449,
+          "FAD2683": 0.0611
+        }
+      }
+    }
+  },
+  "AOX1_ETH_tail_md1": {
+    "variant": "ETH_tail (ethyl-in control, no alkyne)",
+    "md_temp_K": 300.0,
+    "nac_count": 25,
+    "n_frames": 1800,
+    "dG_conf_300K_kcal": 2.5496,
+    "dG_conf_310K_kcal": 2.6358,
+    "non_aa_residues": [
+      "FES1339",
+      "FES1340",
+      "FES2679",
+      "FES2680",
+      "FAD2681",
+      "MOA2682",
+      "FAD2683",
+      "MOA2684",
+      "ETH2685"
+    ],
+    "axes": {
+      "alkyne_SO_to_CET": {
+        "with_cofactors_clean_eps4": {
+          "n": 1785,
+          "mean": 0.7186,
+          "sd": 3.7976,
+          "median": 0.5135,
+          "iqr": 5.4724,
+          "p10": -4.0987,
+          "p25": -1.9079,
+          "p75": 3.5645,
+          "p90": 5.6654
+        },
+        "protein_only_clean_eps4": {
+          "n": 1785,
+          "mean": -0.5479,
+          "sd": 4.0565,
+          "median": -0.76,
+          "iqr": 5.7972,
+          "p10": -5.5443,
+          "p25": -3.4597,
+          "p75": 2.3376,
+          "p90": 4.8378
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 25,
+          "mean": 3.7421,
+          "sd": 2.5669,
+          "median": 3.5952,
+          "iqr": 4.5059,
+          "p10": 0.6471,
+          "p25": 1.5284,
+          "p75": 6.0343,
+          "p90": 6.8016
+        },
+        "protein_only_nac_eps4": {
+          "n": 25,
+          "mean": 1.9102,
+          "sd": 2.5197,
+          "median": 2.1308,
+          "iqr": 4.4255,
+          "p10": -1.4612,
+          "p25": -0.0792,
+          "p75": 4.3463,
+          "p90": 4.8498
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": 1.4143,
+          "FES1340": 0.4827,
+          "FES2679": -0.148,
+          "FES2680": -0.097,
+          "FAD2681": -0.2484,
+          "FAD2683": 0.0525
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": 1.6964,
+          "FES1340": 0.5265,
+          "FES2679": -0.1096,
+          "FES2680": -0.0659,
+          "FAD2681": -0.2507,
+          "FAD2683": 0.0352
+        }
+      },
+      "alkyne_probe_CET": {
+        "with_cofactors_clean_eps4": {
+          "n": 1800,
+          "mean": 6.7041,
+          "sd": 3.2852,
+          "median": 6.9878,
+          "iqr": 3.5526,
+          "p10": 2.0303,
+          "p25": 5.2708,
+          "p75": 8.8234,
+          "p90": 10.4912
+        },
+        "protein_only_clean_eps4": {
+          "n": 1800,
+          "mean": 5.4734,
+          "sd": 3.1895,
+          "median": 5.6838,
+          "iqr": 3.5805,
+          "p10": 1.3257,
+          "p25": 3.9287,
+          "p75": 7.5092,
+          "p90": 9.2156
+        },
+        "with_cofactors_nac_eps4": {
+          "n": 25,
+          "mean": 6.0312,
+          "sd": 3.34,
+          "median": 6.2224,
+          "iqr": 3.2082,
+          "p10": 1.2014,
+          "p25": 4.6697,
+          "p75": 7.8779,
+          "p90": 9.1821
+        },
+        "protein_only_nac_eps4": {
+          "n": 25,
+          "mean": 4.3499,
+          "sd": 3.5117,
+          "median": 4.5829,
+          "iqr": 3.5382,
+          "p10": -0.7113,
+          "p25": 2.6697,
+          "p75": 6.2079,
+          "p90": 7.7238
+        },
+        "cofactor_contribs_close_eps4": {
+          "FES1339": 1.3382,
+          "FES1340": 0.4925,
+          "FES2679": -0.1502,
+          "FES2680": -0.0953,
+          "FAD2681": -0.2425,
+          "FAD2683": 0.0511
+        },
+        "cofactor_contribs_nac_eps4": {
+          "FES1339": 1.5378,
+          "FES1340": 0.5266,
+          "FES2679": -0.1076,
+          "FES2680": -0.0626,
+          "FAD2681": -0.2463,
+          "FAD2683": 0.0334
+        }
+      }
+    }
+  }
+}

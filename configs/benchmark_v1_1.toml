@@ -1,0 +1,779 @@
+# Project P7: DynEnzyScreen — Full-Resolution Cross-Enzyme Comparative Benchmark v1.1
+# 17 trajectories across 3 enzyme families:
+#   - PLA2G15 (4 runs, stride=10 -> ~2,000 frames/run)
+#   - AOX1 prod_6869 (6 runs, stride=1 -> full 1,000-1,400 frames/run, strict complete.json)
+#   - 3U7Q Nitrogenase E2 (7 runs incl. WT 3-rep & DM 2-rep, stride=1 -> full 730-2,000 frames/run)
+# All LEF axes enforce min_probe_env_dist_A = 1.5 A collision guard and close_bond_cutoff_A = 5.0 A.
+
+[benchmark]
+name = "cross_enzyme_benchmark_v1_1"
+temperature_K = 310.15
+cpptraj_bin = "/public/home/jbyin/software/ambertools26/bin/cpptraj"
+remote_work_root = "/public/home/jbyin/DynEnzyScreen_work/benchmark_v1_1"
+default_stride = 10
+
+# ============================================================================
+# DIMENSION 1: PLA2G15 — Substrate Stereoselectivity (4 runs, stride=10)
+# ============================================================================
+
+[[systems]]
+id = "PLA2G15_DPG_md1"
+family = "PLA2G15"
+dimension = "substrate_stereoselectivity"
+variant = "DPG (DOPG, fast)"
+role = "baseline"
+stride = 10
+topology = "/public/home/jbyin/amber26/protein/PLA2G15/pose2_6789/DPG/DPG.prmtop"
+traj_mode = "completed_segments"
+traj_roots = [
+  "/public/home/jbyin/amber26/protein/resume_6819_6797_6803/DPG/md1",
+]
+anchor_mask = ":1-380"
+solute_mask = ":1-380"
+align_mask = ":1-379@CA"
+lef_exclude_residues = [165, 380]
+
+  [[systems.nac_channels]]
+  name = "ser165_ester_attack"
+  primary = true
+  distances = [
+    { label = "OG_C25", res_a = 165, atom_a = "OG", res_b = 380, atom_b = "C25", max_A = 3.5 },
+  ]
+  angles = [
+    { label = "OG_C25_O10", res_a = 165, atom_a = "OG", res_b = 380, atom_b = "C25", res_c = 380, atom_c = "O10", min_deg = 90.0, max_deg = 120.0 },
+  ]
+
+  [[systems.lef_axes]]
+  name = "attack_OG_to_C"
+  res_a = 165
+  atom_a = "OG"
+  res_b = 380
+  atom_b = "C25"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "carbonyl_C_to_O"
+  res_a = 380
+  atom_a = "C25"
+  res_b = 380
+  atom_b = "O10"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 3.0
+
+[[systems]]
+id = "PLA2G15_R22_md1"
+family = "PLA2G15"
+dimension = "substrate_stereoselectivity"
+variant = "R22 (R,R-2,2'-BMP, medium)"
+role = "candidate"
+stride = 10
+topology = "/public/home/jbyin/amber26/protein/PLA2G15/PLA2G15_MD/R22/R22.prmtop"
+traj_mode = "completed_segments"
+traj_roots = [
+  "/public/home/jbyin/amber26/protein/PLA2G15/PLA2G15_MD/prod_6789/R22/md1",
+  "/public/home/jbyin/amber26/protein/resume_6819_6797_6803/R22/md1",
+]
+anchor_mask = ":1-380"
+solute_mask = ":1-380"
+align_mask = ":1-379@CA"
+lef_exclude_residues = [165, 380]
+
+  [[systems.nac_channels]]
+  name = "ser165_ester_attack"
+  primary = true
+  distances = [
+    { label = "OG_C7", res_a = 165, atom_a = "OG", res_b = 380, atom_b = "C7", max_A = 3.5 },
+  ]
+  angles = [
+    { label = "OG_C7_O9", res_a = 165, atom_a = "OG", res_b = 380, atom_b = "C7", res_c = 380, atom_c = "O9", min_deg = 90.0, max_deg = 120.0 },
+  ]
+
+  [[systems.lef_axes]]
+  name = "attack_OG_to_C"
+  res_a = 165
+  atom_a = "OG"
+  res_b = 380
+  atom_b = "C7"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "carbonyl_C_to_O"
+  res_a = 380
+  atom_a = "C7"
+  res_b = 380
+  atom_b = "O9"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 3.0
+
+[[systems]]
+id = "PLA2G15_B23_md1"
+family = "PLA2G15"
+dimension = "substrate_stereoselectivity"
+variant = "B23 (S,S-2,3'-BMP, resistant, md1)"
+role = "candidate"
+stride = 10
+topology = "/public/home/jbyin/amber26/protein/PLA2G15/PLA2G15_MD/B23/B23.prmtop"
+traj_mode = "completed_segments"
+traj_roots = [
+  "/public/home/jbyin/amber26/protein/PLA2G15/PLA2G15_MD/prod_6789/B23/md1",
+  "/public/home/jbyin/amber26/protein/resume_6819_6797_6803/B23/md1",
+]
+anchor_mask = ":1-380"
+solute_mask = ":1-380"
+align_mask = ":1-379@CA"
+lef_exclude_residues = [165, 380]
+
+  [[systems.nac_channels]]
+  name = "ser165_ester_attack"
+  primary = true
+  distances = [
+    { label = "OG_C25", res_a = 165, atom_a = "OG", res_b = 380, atom_b = "C25", max_A = 3.5 },
+  ]
+  angles = [
+    { label = "OG_C25_O10", res_a = 165, atom_a = "OG", res_b = 380, atom_b = "C25", res_c = 380, atom_c = "O10", min_deg = 90.0, max_deg = 120.0 },
+  ]
+
+  [[systems.lef_axes]]
+  name = "attack_OG_to_C"
+  res_a = 165
+  atom_a = "OG"
+  res_b = 380
+  atom_b = "C25"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "carbonyl_C_to_O"
+  res_a = 380
+  atom_a = "C25"
+  res_b = 380
+  atom_b = "O10"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 3.0
+
+[[systems]]
+id = "PLA2G15_B23_md2"
+family = "PLA2G15"
+dimension = "substrate_stereoselectivity"
+variant = "B23 (S,S-2,3'-BMP, resistant, md2)"
+role = "replicate"
+stride = 10
+topology = "/public/home/jbyin/amber26/protein/PLA2G15/PLA2G15_MD/B23/B23.prmtop"
+traj_mode = "completed_segments"
+traj_roots = [
+  "/public/home/jbyin/amber26/protein/PLA2G15/replicas_23/B23/md2",
+]
+anchor_mask = ":1-380"
+solute_mask = ":1-380"
+align_mask = ":1-379@CA"
+lef_exclude_residues = [165, 380]
+
+  [[systems.nac_channels]]
+  name = "ser165_ester_attack"
+  primary = true
+  distances = [
+    { label = "OG_C25", res_a = 165, atom_a = "OG", res_b = 380, atom_b = "C25", max_A = 3.5 },
+  ]
+  angles = [
+    { label = "OG_C25_O10", res_a = 165, atom_a = "OG", res_b = 380, atom_b = "C25", res_c = 380, atom_c = "O10", min_deg = 90.0, max_deg = 120.0 },
+  ]
+
+  [[systems.lef_axes]]
+  name = "attack_OG_to_C"
+  res_a = 165
+  atom_a = "OG"
+  res_b = 380
+  atom_b = "C25"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "carbonyl_C_to_O"
+  res_a = 380
+  atom_a = "C25"
+  res_b = 380
+  atom_b = "O10"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 3.0
+
+# ============================================================================
+# DIMENSION 2: AOX1 — Oxidation vs Covalent Alkyne Inactivation (6 runs, stride=1)
+# Strictly reads completed prod_* segments with complete.json.
+# ============================================================================
+
+[[systems]]
+id = "AOX1_ERL_md1"
+family = "AOX1"
+dimension = "oxidation_vs_inactivation"
+variant = "ERL (head-in)"
+role = "baseline"
+stride = 1
+topology = "/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/ERL/ERL_water.top"
+traj_mode = "completed_segments_strict"
+traj_roots = ["/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/prod_6869/ERL/md1"]
+anchor_mask = ":1-1338"
+solute_mask = ":1-2685"
+align_mask = ":4-167,199-1336@CA"
+lef_exclude_residues = [2682, 2684, 2685]
+
+  [[systems.nac_channels]]
+  name = "c2_oxidation"
+  primary = true
+  distances = [
+    { label = "C2_OR", res_a = 2685, atom_a = "C2", res_b = 2682, atom_b = "OR", max_A = 4.0 },
+    { label = "H2_SO", res_a = 2685, atom_a = "H2", res_b = 2682, atom_b = "SO", max_A = 3.5 },
+  ]
+  angles = [
+    { label = "C2_H2_SO", res_a = 2685, atom_a = "C2", res_b = 2685, atom_b = "H2", res_c = 2682, atom_c = "SO", min_deg = 110.0, max_deg = 180.0 },
+  ]
+
+  [[systems.nac_channels]]
+  name = "alkyne_inactivation"
+  primary = false
+  distances = [
+    { label = "CET_SO", res_a = 2685, atom_a = "CET", res_b = 2682, atom_b = "SO", max_A = 4.0 },
+  ]
+  angles = [
+    { label = "SO_CET_CIN", res_a = 2682, atom_a = "SO", res_b = 2685, atom_b = "CET", res_c = 2685, atom_c = "CIN", min_deg = 90.0, max_deg = 145.0 },
+  ]
+
+  [[systems.lef_axes]]
+  name = "hydride_H2_to_SO"
+  res_a = 2685
+  atom_a = "H2"
+  res_b = 2682
+  atom_b = "SO"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "alkyne_SO_to_CET"
+  res_a = 2682
+  atom_a = "SO"
+  res_b = 2685
+  atom_b = "CET"
+  probe_mode = "atom_a"
+  close_bond_cutoff_A = 5.0
+
+[[systems]]
+id = "AOX1_E2M_md1"
+family = "AOX1"
+dimension = "oxidation_vs_inactivation"
+variant = "E2M (head-in, C2-Me blocked)"
+role = "candidate"
+stride = 1
+topology = "/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/E2M/E2M_water.top"
+traj_mode = "completed_segments_strict"
+traj_roots = ["/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/prod_6869/E2M/md1"]
+anchor_mask = ":1-1338"
+solute_mask = ":1-2685"
+align_mask = ":4-167,199-1336@CA"
+lef_exclude_residues = [2682, 2684, 2685]
+
+  [[systems.nac_channels]]
+  name = "c2_approach"
+  primary = true
+  distances = [
+    { label = "C2_OR", res_a = 2685, atom_a = "C2", res_b = 2682, atom_b = "OR", max_A = 4.0 },
+    { label = "C2M_SO", res_a = 2685, atom_a = "C2M", res_b = 2682, atom_b = "SO", max_A = 3.5 },
+  ]
+  angles = []
+
+  [[systems.nac_channels]]
+  name = "alkyne_inactivation"
+  primary = false
+  distances = [
+    { label = "CET_SO", res_a = 2685, atom_a = "CET", res_b = 2682, atom_b = "SO", max_A = 4.0 },
+  ]
+  angles = [
+    { label = "SO_CET_CIN", res_a = 2682, atom_a = "SO", res_b = 2685, atom_b = "CET", res_c = 2685, atom_c = "CIN", min_deg = 90.0, max_deg = 145.0 },
+  ]
+
+  [[systems.lef_axes]]
+  name = "c2_OR_to_C2"
+  res_a = 2682
+  atom_a = "OR"
+  res_b = 2685
+  atom_b = "C2"
+  probe_mode = "atom_a"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "alkyne_SO_to_CET"
+  res_a = 2682
+  atom_a = "SO"
+  res_b = 2685
+  atom_b = "CET"
+  probe_mode = "atom_a"
+  close_bond_cutoff_A = 5.0
+
+[[systems]]
+id = "AOX1_ETH_md1"
+family = "AOX1"
+dimension = "oxidation_vs_inactivation"
+variant = "ETH (head-in, 4H-erlotinib ethyl control)"
+role = "candidate"
+stride = 1
+topology = "/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/ETH/ETH_water.top"
+traj_mode = "completed_segments_strict"
+traj_roots = ["/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/prod_6869/ETH/md1"]
+anchor_mask = ":1-1338"
+solute_mask = ":1-2685"
+align_mask = ":4-167,199-1336@CA"
+lef_exclude_residues = [2682, 2684, 2685]
+
+  [[systems.nac_channels]]
+  name = "c2_oxidation"
+  primary = true
+  distances = [
+    { label = "C2_OR", res_a = 2685, atom_a = "C2", res_b = 2682, atom_b = "OR", max_A = 4.0 },
+    { label = "H2_SO", res_a = 2685, atom_a = "H2", res_b = 2682, atom_b = "SO", max_A = 3.5 },
+  ]
+  angles = [
+    { label = "C2_H2_SO", res_a = 2685, atom_a = "C2", res_b = 2685, atom_b = "H2", res_c = 2682, atom_c = "SO", min_deg = 110.0, max_deg = 180.0 },
+  ]
+
+  [[systems.nac_channels]]
+  name = "alkyne_inactivation"
+  primary = false
+  distances = [
+    { label = "CET_SO", res_a = 2685, atom_a = "CET", res_b = 2682, atom_b = "SO", max_A = 4.0 },
+  ]
+  angles = [
+    { label = "SO_CET_CIN", res_a = 2682, atom_a = "SO", res_b = 2685, atom_b = "CET", res_c = 2685, atom_c = "CIN", min_deg = 90.0, max_deg = 145.0 },
+  ]
+
+  [[systems.lef_axes]]
+  name = "hydride_H2_to_SO"
+  res_a = 2685
+  atom_a = "H2"
+  res_b = 2682
+  atom_b = "SO"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "alkyne_SO_to_CET"
+  res_a = 2682
+  atom_a = "SO"
+  res_b = 2685
+  atom_b = "CET"
+  probe_mode = "atom_a"
+  close_bond_cutoff_A = 5.0
+
+[[systems]]
+id = "AOX1_ERL_tail_md1"
+family = "AOX1"
+dimension = "oxidation_vs_inactivation"
+variant = "ERL_tail (alkyne-in)"
+role = "candidate"
+stride = 1
+topology = "/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/ERL_tail/ERL_tail_water.top"
+traj_mode = "completed_segments_strict"
+traj_roots = ["/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/prod_6869/ERL_tail/md1"]
+anchor_mask = ":1-1338"
+solute_mask = ":1-2685"
+align_mask = ":4-167,199-1336@CA"
+lef_exclude_residues = [2682, 2684, 2685]
+
+  [[systems.nac_channels]]
+  name = "alkyne_inactivation"
+  primary = true
+  distances = [
+    { label = "CET_SO", res_a = 2685, atom_a = "CET", res_b = 2682, atom_b = "SO", max_A = 4.0 },
+  ]
+  angles = [
+    { label = "SO_CET_CIN", res_a = 2682, atom_a = "SO", res_b = 2685, atom_b = "CET", res_c = 2685, atom_c = "CIN", min_deg = 90.0, max_deg = 145.0 },
+  ]
+
+  [[systems.lef_axes]]
+  name = "alkyne_SO_to_CET"
+  res_a = 2682
+  atom_a = "SO"
+  res_b = 2685
+  atom_b = "CET"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "alkyne_probe_CET"
+  res_a = 2682
+  atom_a = "SO"
+  res_b = 2685
+  atom_b = "CET"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+[[systems]]
+id = "AOX1_E2M_tail_md1"
+family = "AOX1"
+dimension = "oxidation_vs_inactivation"
+variant = "E2M_tail (alkyne-in, C2-Me)"
+role = "candidate"
+stride = 1
+topology = "/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/E2M_tail/E2M_tail_water.top"
+traj_mode = "completed_segments_strict"
+traj_roots = ["/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/prod_6869/E2M_tail/md1"]
+anchor_mask = ":1-1338"
+solute_mask = ":1-2685"
+align_mask = ":4-167,199-1336@CA"
+lef_exclude_residues = [2682, 2684, 2685]
+
+  [[systems.nac_channels]]
+  name = "alkyne_inactivation"
+  primary = true
+  distances = [
+    { label = "CET_SO", res_a = 2685, atom_a = "CET", res_b = 2682, atom_b = "SO", max_A = 4.0 },
+  ]
+  angles = [
+    { label = "SO_CET_CIN", res_a = 2682, atom_a = "SO", res_b = 2685, atom_b = "CET", res_c = 2685, atom_c = "CIN", min_deg = 90.0, max_deg = 145.0 },
+  ]
+
+  [[systems.lef_axes]]
+  name = "alkyne_SO_to_CET"
+  res_a = 2682
+  atom_a = "SO"
+  res_b = 2685
+  atom_b = "CET"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "alkyne_probe_CET"
+  res_a = 2682
+  atom_a = "SO"
+  res_b = 2685
+  atom_b = "CET"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+[[systems]]
+id = "AOX1_ETH_tail_md1"
+family = "AOX1"
+dimension = "oxidation_vs_inactivation"
+variant = "ETH_tail (ethyl-in control, no alkyne)"
+role = "candidate"
+stride = 1
+topology = "/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/ETH_tail/ETH_tail_water.top"
+traj_mode = "completed_segments_strict"
+traj_roots = ["/public/home/jbyin/amber26/protein/AOX1/AOX1_MD/prod_6869/ETH_tail/md1"]
+anchor_mask = ":1-1338"
+solute_mask = ":1-2685"
+align_mask = ":4-167,199-1336@CA"
+lef_exclude_residues = [2682, 2684, 2685]
+
+  [[systems.nac_channels]]
+  name = "ethyl_tail_proximity_control"
+  primary = true
+  distances = [
+    { label = "CET_SO", res_a = 2685, atom_a = "CET", res_b = 2682, atom_b = "SO", max_A = 4.0 },
+  ]
+  angles = [
+    { label = "SO_CET_CIN", res_a = 2682, atom_a = "SO", res_b = 2685, atom_b = "CET", res_c = 2685, atom_c = "CIN", min_deg = 90.0, max_deg = 145.0 },
+  ]
+
+  [[systems.lef_axes]]
+  name = "alkyne_SO_to_CET"
+  res_a = 2682
+  atom_a = "SO"
+  res_b = 2685
+  atom_b = "CET"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "alkyne_probe_CET"
+  res_a = 2682
+  atom_a = "SO"
+  res_b = 2685
+  atom_b = "CET"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+# ============================================================================
+# DIMENSION 3: 3U7Q Nitrogenase E2 — 7 runs (WT x3, A67, Q192, DM x2, stride=1)
+# Uses probe_mode="atom_b" (at CO2:C, zero steric collision even upon diffusion)
+# as primary LEF axis, plus midpoint close-guarded axis as secondary check.
+# ============================================================================
+
+[[systems]]
+id = "3U7Q_E2_WT_md1"
+family = "3U7Q_Nitrogenase"
+dimension = "second_sphere_mutant_lef"
+variant = "WT (md1)"
+role = "baseline"
+stride = 1
+topology = "/public/home/jbyin/amber18/MD/protein/3U7Q/CO2/Wild_Type/200ns_dt1/md1/3u7q_solv.prmtop"
+traj_mode = "explicit_files"
+traj_files = ["/public/home/jbyin/amber18/MD/protein/3U7Q/CO2/Wild_Type/200ns_dt1/md1/md1.nc"]
+anchor_mask = ":1-1040"
+fixed_mask = ":1041"
+solute_mask = ":1-1041"
+align_mask = ":1-999@CA"
+lef_exclude_residues = [272, 439, 1000, "1005-1014", "1025-1032", 1041]
+
+  [[systems.nac_channels]]
+  name = "fe2_co2_activation"
+  primary = true
+  distances = [{ label = "FE2_CO2C", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", max_A = 4.5 }]
+  angles = [{ label = "FE2_C_O", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", res_c = 1041, atom_c = "O", min_deg = 70.0, max_deg = 135.0 }]
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_atC"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_mid"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+[[systems]]
+id = "3U7Q_E2_WT_md2"
+family = "3U7Q_Nitrogenase"
+dimension = "second_sphere_mutant_lef"
+variant = "WT (md2)"
+role = "replicate"
+stride = 1
+topology = "/public/home/jbyin/amber18/MD/protein/3U7Q/CO2/Wild_Type/200ns_dt1/md2/3u7q_solv.prmtop"
+traj_mode = "explicit_files"
+traj_files = ["/public/home/jbyin/amber18/MD/protein/3U7Q/CO2/Wild_Type/200ns_dt1/md2/md1.nc"]
+anchor_mask = ":1-1040"
+fixed_mask = ":1041"
+solute_mask = ":1-1041"
+align_mask = ":1-999@CA"
+lef_exclude_residues = [272, 439, 1000, "1005-1014", "1025-1032", 1041]
+
+  [[systems.nac_channels]]
+  name = "fe2_co2_activation"
+  primary = true
+  distances = [{ label = "FE2_CO2C", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", max_A = 4.5 }]
+  angles = [{ label = "FE2_C_O", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", res_c = 1041, atom_c = "O", min_deg = 70.0, max_deg = 135.0 }]
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_atC"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_mid"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+[[systems]]
+id = "3U7Q_E2_WT_md3"
+family = "3U7Q_Nitrogenase"
+dimension = "second_sphere_mutant_lef"
+variant = "WT (md3)"
+role = "replicate"
+stride = 1
+topology = "/public/home/jbyin/amber18/MD/protein/3U7Q/CO2/Wild_Type/200ns_dt1/md3/3u7q_solv.prmtop"
+traj_mode = "explicit_files"
+traj_files = ["/public/home/jbyin/amber18/MD/protein/3U7Q/CO2/Wild_Type/200ns_dt1/md3/md1.nc"]
+anchor_mask = ":1-1040"
+fixed_mask = ":1041"
+solute_mask = ":1-1041"
+align_mask = ":1-999@CA"
+lef_exclude_residues = [272, 439, 1000, "1005-1014", "1025-1032", 1041]
+
+  [[systems.nac_channels]]
+  name = "fe2_co2_activation"
+  primary = true
+  distances = [{ label = "FE2_CO2C", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", max_A = 4.5 }]
+  angles = [{ label = "FE2_C_O", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", res_c = 1041, atom_c = "O", min_deg = 70.0, max_deg = 135.0 }]
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_atC"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_mid"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+[[systems]]
+id = "3U7Q_E2_A67_md1"
+family = "3U7Q_Nitrogenase"
+dimension = "second_sphere_mutant_lef"
+variant = "V70A (A67, md1)"
+role = "candidate"
+stride = 1
+topology = "/public/home/jbyin/amber26/protein/3U7Q/E2/mutate_Ala/3u7q_solv.prmtop"
+traj_mode = "explicit_files"
+traj_files = ["/public/home/jbyin/amber26/protein/3U7Q/E2/mutate_Ala/md1/md1.nc"]
+anchor_mask = ":1-1040"
+fixed_mask = ":1041"
+solute_mask = ":1-1041"
+align_mask = ":1-999@CA"
+lef_exclude_residues = [272, 439, 1000, "1005-1014", "1025-1032", 1041]
+
+  [[systems.nac_channels]]
+  name = "fe2_co2_activation"
+  primary = true
+  distances = [{ label = "FE2_CO2C", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", max_A = 4.5 }]
+  angles = [{ label = "FE2_C_O", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", res_c = 1041, atom_c = "O", min_deg = 70.0, max_deg = 135.0 }]
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_atC"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_mid"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+[[systems]]
+id = "3U7Q_E2_Q192_md1"
+family = "3U7Q_Nitrogenase"
+dimension = "second_sphere_mutant_lef"
+variant = "H195Q (Q192, md1)"
+role = "candidate"
+stride = 1
+topology = "/public/home/jbyin/amber26/protein/3U7Q/E2/mutate_Gln/3u7q_solv.prmtop"
+traj_mode = "explicit_files"
+traj_files = ["/public/home/jbyin/amber26/protein/3U7Q/E2/mutate_Gln/md1.nc"]
+anchor_mask = ":1-1040"
+fixed_mask = ":1041"
+solute_mask = ":1-1041"
+align_mask = ":1-999@CA"
+lef_exclude_residues = [272, 439, 1000, "1005-1014", "1025-1032", 1041]
+
+  [[systems.nac_channels]]
+  name = "fe2_co2_activation"
+  primary = true
+  distances = [{ label = "FE2_CO2C", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", max_A = 4.5 }]
+  angles = [{ label = "FE2_C_O", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", res_c = 1041, atom_c = "O", min_deg = 70.0, max_deg = 135.0 }]
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_atC"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_mid"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+[[systems]]
+id = "3U7Q_E2_DM_md1"
+family = "3U7Q_Nitrogenase"
+dimension = "second_sphere_mutant_lef"
+variant = "V70A/H195Q (DM, md1)"
+role = "candidate"
+stride = 1
+topology = "/public/home/jbyin/amber26/protein/3U7Q/E2/double_mutate/3u7q_solv.prmtop"
+traj_mode = "explicit_files"
+traj_files = ["/public/home/jbyin/amber26/protein/3U7Q/E2/double_mutate/md1.nc"]
+anchor_mask = ":1-1040"
+fixed_mask = ":1041"
+solute_mask = ":1-1041"
+align_mask = ":1-999@CA"
+lef_exclude_residues = [272, 439, 1000, "1005-1014", "1025-1032", 1041]
+
+  [[systems.nac_channels]]
+  name = "fe2_co2_activation"
+  primary = true
+  distances = [{ label = "FE2_CO2C", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", max_A = 4.5 }]
+  angles = [{ label = "FE2_C_O", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", res_c = 1041, atom_c = "O", min_deg = 70.0, max_deg = 135.0 }]
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_atC"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_mid"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
+
+[[systems]]
+id = "3U7Q_E2_DM_md2"
+family = "3U7Q_Nitrogenase"
+dimension = "second_sphere_mutant_lef"
+variant = "V70A/H195Q (DM, md2)"
+role = "replicate"
+stride = 1
+topology = "/public/home/jbyin/amber26/protein/3U7Q/E2/double_mutate/md2/3u7q_solv.prmtop"
+traj_mode = "explicit_files"
+traj_files = ["/public/home/jbyin/amber26/protein/3U7Q/E2/double_mutate/md2/md1.nc"]
+anchor_mask = ":1-1040"
+fixed_mask = ":1041"
+solute_mask = ":1-1041"
+align_mask = ":1-999@CA"
+lef_exclude_residues = [272, 439, 1000, "1005-1014", "1025-1032", 1041]
+
+  [[systems.nac_channels]]
+  name = "fe2_co2_activation"
+  primary = true
+  distances = [{ label = "FE2_CO2C", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", max_A = 4.5 }]
+  angles = [{ label = "FE2_C_O", res_a = 1027, atom_a = "FE", res_b = 1041, atom_b = "C", res_c = 1041, atom_c = "O", min_deg = 70.0, max_deg = 135.0 }]
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_atC"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "atom_b"
+  close_bond_cutoff_A = 5.0
+
+  [[systems.lef_axes]]
+  name = "fe2_to_co2C_mid"
+  res_a = 1027
+  atom_a = "FE"
+  res_b = 1041
+  atom_b = "C"
+  probe_mode = "midpoint"
+  close_bond_cutoff_A = 5.0
