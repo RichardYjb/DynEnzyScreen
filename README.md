@@ -21,6 +21,8 @@ The analysis runs offline after installation. A new `reproduced/` directory cont
 
 The driver verifies all **34 available Table S6 files** and recalculates results from archived arrays and analysis records. Six upstream items have archived checksums only. See [scope, inputs and rendering details](ENVIRONMENT.md) and the [quantitative tables](manuscript/SI_Tables_and_Provenance.md). Raw trajectories and private author documents are outside the public build.
 
+To generate only the four-enzyme TOC, run `python plot_acs_toc_graphic.py --out toc_proof --pdf`. The colored bands illustrate equal weighting by frame and by encounter. See the [rendering notes](ENVIRONMENT.md#table-of-contents-graphic). The archived SI Markdown describes an earlier build. Use the commands above with the current scripts.
+
 ## What to check
 
 For the six selected nitrogenase trajectories at a 4.50 Å distance threshold and 0.5 ns gap, the V70A minus V70A/H195Q field contrasts are

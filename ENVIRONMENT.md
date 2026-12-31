@@ -12,9 +12,15 @@ The numerical and rendering tests have different purposes.
 - `python reproduce_all_audits.py --rebuild` additionally checks the figure files, TOC dimensions and pixel agreement between the PNG and TIFF versions. It records exact matches to the reference files in `verification.json`.
 - `python reproduce_all_audits.py --rebuild --exact` also requires all nine reference image digests. Use this setting only if replicating the reference rendering environment.
 
+## Table of contents graphic
+
+The four enzymes share one schematic of frame and encounter weighting. The three illustrative encounters from Figure 1a are arranged with the longest group in the center (2, 8 and 2 aligned frames). In the upper row each frame has equal weight. In the lower row each encounter has equal weight. The widths do not encode measured electric fields, elapsed time, or a comparison between the enzymes.
+
+Run `python plot_acs_toc_graphic.py --out toc_proof --pdf` to render only the TOC and keep a vector proof. The PNG and TIFF are 975 × 525 pixels at 300 dpi. The reference uses ReportLab 4.4.10, pypdfium2 5.13.0, Arial and Pillow 11.0.0. On other systems the script can use Liberation Sans or DejaVu Sans. The workflow checks agreement between the two raster formats at every pixel, independently of the reference file hashes.
+
 ## Scope of the stored information
 
-The three NPZ files allow independent time-series calculations on the selected and expanded nitrogenase samples and two-dimensional geometry calculations in PLA2G15. The latter archive stores distances and angles. It does not include per-frame electric fields. AOX1 probe and hydration summaries, residue decompositions, the IsPETase preparation stages and other coordinate-derived quantities are taken from archived analyses. The five molecular views used in Figure 1 and the TOC are pre-rendered PyMOL inputs. The driver reads those views and regenerates the panels. It does not rerender molecular structures from raw coordinates.
+The three NPZ files allow independent time-series calculations on the selected and expanded nitrogenase samples and two-dimensional geometry calculations in PLA2G15. The latter archive stores distances and angles. It does not include per-frame electric fields. AOX1 probe and hydration summaries, residue decompositions, the IsPETase preparation stages and other coordinate-derived quantities are taken from archived analyses. The repository contains five pre-rendered PyMOL views. The TOC uses the same four active-site views as Figure 1. The driver reads those views and regenerates the panels. It does not rerender molecular structures from raw coordinates.
 
 The archive has no complete AMBER production data. The six digest-only entries in Table S6 are not counted as verified files. The archived upstream commands, obtainable with `--print-hpc-commands`, describe additional work requiring external inputs. Cluster paths in the original records are provenance strings. The offline driver never needs those paths.
 

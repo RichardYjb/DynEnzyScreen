@@ -1,52 +1,29 @@
-#!/usr/bin/env python3
-"""
-Generate Official ACS Catalysis TOC Graphic (exact 3.25 in x 1.75 in = 975 x 525 px @ 300 dpi) — v29.0
-======================================================================================================
-De-AI Pure-Academic Fused A+B Layout:
-  - Left half: Clean 2x2 unified-CPK PyMOL active-site grid of ALL FOUR enzyme classes (32 MD runs):
-      3U7Q (FeMo-co, 65% in vs 89% out), Human PLA2G15 (0.05 A slices, BB field),
-      Human AOX1 (probe & [2Fe-2S] offset), and IsPETase (Min2 angle loss 68.9 deg).
-  - Top-right: Real 0-200 ns V70A run 3 Fe2-C trajectory (120 hits > 66.1 ns) + Frame (45.6%) vs
-      Bout (1/17, 5.9%) weight collapse bars.
-  - Bottom-right: Pure-black ΔE_prot (V70A - DM, MV/cm, eps = 4) reversal axis:
-      Equal-run (9/9 drop): +1.22 -> -1.04 MV/cm; Pooled (3/9 flip): +2.47 -> -2.47 MV/cm.
-"""
-from __future__ import annotations
+"""Render the four-enzyme TOC from the same PyMOL views as Figure 1.
 
-import pathlib
-import sys
+With no arguments, write the two publication formats to the submission
+directory. Use --out for an independent copy and --pdf for a vector proof.
+The three colored bands are an illustration of weighting, not measured data.
+"""
+import argparse
+import hashlib
+import json
+import os
+import tempfile
+from pathlib import Path
+
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.patheffects as pe
-from matplotlib.patches import FancyArrowPatch
+from reportlab.pdfgen import canvas
+from reportlab.lib.colors import HexColor
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from PIL import Image
 
-ROOT = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
-
+ROOT = Path(__file__).resolve().parent
 NPZ_GB = ROOT / "results" / "phase2_audits" / "3u7q_group_b_per_frame.npz"
-ASSETS = ROOT / "manuscript" / "figures" / "pymol_assets"
-SUB_DIR = ROOT / "manuscript" / "acs_catalysis_submission"
-OUT_PNG = SUB_DIR / "TOC_Graphic_ACSCatalysis.png"
-OUT_TIF = SUB_DIR / "TOC_Graphic_ACSCatalysis.tif"
 
-BLACK = "#000000"
-DARK_GRAY = "#4d4d4d"
-MID_GRAY = "#8c8c8c"
-LIGHT_GRAY = "#d9d9d9"
-
-INK_NAVY = "#2166ac"
-INK_SAND = "#f3e5d8"
-INK_VERMILION = "#c84b31"
-
-plt.rcParams.update({
-    "font.family": "sans-serif",
-    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-})
-
-
+# Kept for earlier optional layout scripts. Rendering this TOC does not
+# call this helper and requires no trajectory data.
 def _load_toc_metrics() -> dict:
     npz = np.load(NPZ_GB)
     v_keys = ["V70A_data_md1", "V70A_data_md2", "V70A_data_md3"]
@@ -110,171 +87,134 @@ def _load_toc_metrics() -> dict:
     }
 
 
-def _load_crop(name: str, box_frac: tuple[float, float, float, float], white_alpha: bool = True) -> np.ndarray:
-    im = Image.open(ASSETS / name).convert("RGBA")
-    w, h = im.size
-    x0, y0, x1, y1 = int(w * box_frac[0]), int(h * box_frac[1]), int(w * box_frac[2]), int(h * box_frac[3])
-    arr = np.asarray(im.crop((x0, y0, x1, y1))).copy()
-    if white_alpha:
-        is_w = (arr[..., 0] > 246) & (arr[..., 1] > 246) & (arr[..., 2] > 246)
-        arr[..., 3] = np.where(is_w, 0, 255)
-    return arr
+W,H=234.,126.
+stem='TOC_Graphic_ACSCatalysis'
+ink='#151B21'
+faint='#B3BFC4'
+blue='#2166ac'
+teal='#168679'
+orange='#C54F2C'
+# The same three illustrative groups as Fig. 1a, with the largest in the middle.
+# Widths encode relative weights, not a time axis or measured field values.
+weights=(2,8,2)
+palette=(blue,orange,teal)
+# Each tuple gives the file name, label, and a camera window in the
+# same coordinates used by the archived Figure 1 plotting script.
+sites=[
+    ('pla2g15','PLA2G15',(51,12,349)),
+    ('aox1','AOX1',(121,59,203)),
+    ('3u7q_v70a','Nitrogenase',(93,102,320)),
+    ('ispetase','IsPETase',(52,7,350)),
+]
+
+def fonts():
+    for path in [Path(os.environ.get('FIGURE_FONTS','C:/Windows/Fonts')),
+                 Path('/System/Library/Fonts/Supplemental'),
+                 Path('/usr/share/fonts/truetype/liberation2')]:
+        for a,b in [('arial.ttf','arialbd.ttf'),('Arial.ttf','Arial Bold.ttf'),
+                    ('LiberationSans-Regular.ttf','LiberationSans-Bold.ttf')]:
+            if (path/a).exists() and (path/b).exists():
+                return path/a,path/b
+    from matplotlib import font_manager as fm
+    return [Path(fm.findfont(fm.FontProperties(family=['Arial','Liberation Sans','DejaVu Sans'],weight=t))) for t in ['normal','bold']]
+
+def plot(root,path):
+    assets=root/'manuscript/figures/pymol_assets'
+    manifest=json.loads((root/'provenance/inputs.json').read_text(encoding='utf8')) if (root/'provenance/inputs.json').exists() else {}
+    for k,p in zip(['R','B'],fonts()):pdfmetrics.registerFont(TTFont(k,str(p)))
+    pdf=canvas.Canvas(str(path),pagesize=(W,H),invariant=1,pageCompression=1)
+    pdf.setTitle('Encounter-based enzyme screening')
+    pdf.setAuthor('DynEnzyScreen')
+    pdf.setCreator('DynEnzyScreen / ReportLab')
+    pdf.setSubject('Four active sites and illustrative frame and encounter weights from Fig. 1a')
+    def label(x,y,s,size,bold=0,align='c',color=ink):
+        name='B' if bold else 'R'
+        width=pdfmetrics.stringWidth(s,name,size)
+        x-={'c':.5,'l':0,'r':1}[align]*width
+        assert size>=6 and 0<x and x+width<W,(x,width,s)
+        pdf.setFont(name,size);pdf.setFillColor(HexColor(color))
+        pdf.drawString(x,H-y,s)
+    def rect(x,y,w,h,c):
+        pdf.setFillColor(HexColor(c));pdf.rect(x,H-y-h,w,h,fill=1,stroke=0)
+    def line(x0,y0,x1,y1,col=faint,width=.48):
+        pdf.setStrokeColor(HexColor(col));pdf.setLineWidth(width);pdf.line(x0,H-y0,x1,H-y1)
+    def view(stub,x,y,w,h,reg):
+        src=assets/('pymol_'+stub+'.png')
+        if manifest: assert hashlib.sha256(src.read_bytes()).hexdigest()==manifest[src.relative_to(root).as_posix()]
+        im=ImageReader(str(src));iw,ih=im.getSize()
+        a,b,rw=reg;scale=w/rw;ww=448*scale;hh=ww*ih/iw
+        pdf.saveState();p=pdf.beginPath();p.rect(x,H-y-h,w,h);pdf.clipPath(p,stroke=0)
+        pdf.drawImage(im,x-a*scale,H-y+b*scale-hh,width=ww,height=hh,mask='auto')
+        pdf.restoreState()
+    def ribbon(x0,x1,Y,a,b,y,light):
+        p=pdf.beginPath();m=(y-Y)/2
+        p.moveTo(x0,H-Y);p.lineTo(x1,H-Y)
+        p.curveTo(x1,H-Y-m,b,H-y+m,b,H-y)
+        p.lineTo(a,H-y);p.curveTo(a,H-y+m,x0,H-Y-m,x0,H-Y)
+        p.close();pdf.setFillColor(HexColor(light));pdf.drawPath(p,stroke=0,fill=1)
+    def band(left,right,y,h,ns,shade=False):
+        a=left;box=[];gap=2.0
+        for num,c in zip(ns,palette):
+            w=(right-left-2*gap)*num/sum(ns)
+            rect(a,y,w,h,c)
+            box.append((a,a+w))
+            if shade:
+                for j in range(1,num):
+                    line(a+j*w/num,y,a+j*w/num,y+h,'#FFFFFF',.5)
+            a+=w+gap
+        return box
+    rect(0,0,W,H,'#FFFFFF')
+    label(W/2,11.5,'Encounter-based enzyme screening',9.25,1)
+    for j,(key,title,reg) in enumerate(sites):
+        x=31.5+57*j
+        view(key,x-25.6,17.0,51.2,35.8,reg)
+        label(x,61.2,title,6.8,1)
+    tit='Electric-field averaging in MD'
+    label(117,78.8,tit,7.85,1)
+    limit=111-pdfmetrics.stringWidth(tit,'B',7.85)*.5
+    line(6,76,limit,76);line(234-limit,76,228,76)
+    left=58;right=228
+    label(left-4.6,92.65,'By frame',7.25,0,'r')
+    label(left-4.6,116.65,'By encounter',7.25,0,'r')
+    top=band(left,right,85,10,weights,True)
+    bot=band(left,right,109,10,(1,1,1))
+    for upper,lower,col in zip(top,bot,('#C4DBEF','#F4CFBD','#BEE3DC')):
+        ribbon(*upper,95,*lower,109,col)
+    pdf.showPage();pdf.save()
+
+def export(src, output):
+    import pypdfium2 as pdfium
+
+    # PDFium rounds the pixel count up. Guard against a one-pixel excess
+    # when 234 pt * 300 / 72 is represented just above the integer.
+    with pdfium.PdfDocument(str(src)) as doc:
+        page = doc[0]
+        bitmap = page.render(scale=300 / 72 - 1e-10)
+        image = bitmap.to_pil().convert("RGB")
+        bitmap.close()
+        page.close()
+    if image.size != (975, 525):
+        raise ValueError(f"Unexpected TOC size {image.size}")
+    image.save(output / (stem + ".png"), dpi=(300, 300))
+    image.save(output / (stem + ".tif"), compression="tiff_lzw", dpi=(300, 300))
 
 
-def _place_img(ax, arr: np.ndarray, box: tuple[float, float, float, float], zorder: int = 3) -> None:
-    x0, x1, y0, y1 = box
-    bw, bh = x1 - x0, y1 - y0
-    ih, iw = arr.shape[:2]
-    ar_img = iw / ih
-    ar_box = bw / bh
-    if ar_img > ar_box:
-        nh = bw / ar_img
-        cy = 0.5 * (y0 + y1)
-        ext = [x0, x1, cy - nh / 2, cy + nh / 2]
-    else:
-        nw = bh * ar_img
-        cx = 0.5 * (x0 + x1)
-        ext = [cx - nw / 2, cx + nw / 2, y0, y1]
-    ax.imshow(arr, extent=ext, aspect="auto", zorder=zorder)
-
-
-def main() -> int:
-    m = _load_toc_metrics()
-    fig = plt.figure(figsize=(3.25, 1.75), dpi=300, facecolor="white")
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, 3.25)
-    ax.set_ylim(0, 1.75)
-    ax.axis("off")
-
-    # === LEFT HALF (x = 0.03..1.73): 2x2 PyMOL Active-Site Grid of ALL FOUR Enzyme Systems ===
-    ax.text(0.88, 1.665, "Four enzyme systems · 32 MD runs", ha="center", va="center",
-            fontsize=5.8, fontweight="bold", color=BLACK)
-
-    ax.plot([0.88, 0.88], [0.06, 1.56], color=LIGHT_GRAY, lw=0.60, zorder=2)
-    ax.plot([0.04, 1.72], [0.81, 0.81], color=LIGHT_GRAY, lw=0.60, zorder=2)
-
-    img_u7q = _load_crop("pymol_3u7q_dm.png", (0.14, 0.08, 0.98, 0.95), white_alpha=True)
-    _place_img(ax, img_u7q, (0.05, 0.85, 0.92, 1.44), zorder=3)
-    ax.text(0.05, 1.51, "3U7Q (FeMo-co)", ha="left", va="center", fontsize=5.2, fontweight="bold", color=BLACK)
-    ax.text(0.45, 0.865, f"{m['v_in']:.0f}% in vs {m['d_out']:.0f}% out", ha="center", va="center", fontsize=4.7, color=DARK_GRAY)
-
-    img_pla = _load_crop("pymol_pla2g15.png", (0.06, 0.02, 0.94, 0.98), white_alpha=True)
-    _place_img(ax, img_pla, (0.91, 1.71, 0.92, 1.44), zorder=3)
-    ax.text(0.92, 1.51, "Human PLA2G15", ha="left", va="center", fontsize=5.2, fontweight="bold", color=BLACK)
-    ax.text(1.31, 0.865, "0.05 Å · BB field", ha="center", va="center", fontsize=4.7, color=DARK_GRAY)
-
-    img_aox = _load_crop("pymol_aox1.png", (0.15, 0.25, 0.74, 0.84), white_alpha=True)
-    _place_img(ax, img_aox, (0.05, 0.85, 0.16, 0.68), zorder=3)
-    ax.text(0.05, 0.745, "Human AOX1", ha="left", va="center", fontsize=5.2, fontweight="bold", color=BLACK)
-    ax.text(0.45, 0.095, "Probe · [2Fe-2S]", ha="center", va="center", fontsize=4.7, color=DARK_GRAY)
-
-    img_pet = _load_crop("pymol_ispetase.png", (0.06, 0.04, 0.92, 0.98), white_alpha=True)
-    _place_img(ax, img_pet, (0.91, 1.71, 0.16, 0.68), zorder=3)
-    ax.text(0.92, 0.745, "IsPETase", ha="left", va="center", fontsize=5.2, fontweight="bold", color=BLACK)
-    ax.text(1.31, 0.095, "Min2 loss (68.9°)", ha="center", va="center", fontsize=4.7, color=DARK_GRAY)
-
-    # Vertical main divider
-    ax.plot([1.77, 1.77], [0.06, 1.69], color=BLACK, lw=0.70, zorder=2)
-
-    # === TOP-RIGHT: Real V70A Trajectory + Weight Collapse ===
-    ax.text(2.53, 1.665, "Encounter weighting (3U7Q)", ha="center", va="center",
-            fontsize=5.7, fontweight="bold", color=BLACK)
-
-    ax_tr = fig.add_axes([2.02 / 3.25, 1.32 / 1.75, 1.11 / 3.25, 0.275 / 1.75], zorder=5)
-    t_ns, d3 = m["t_ns"], m["d3"]
-    ax_tr.axvspan(m["start_ns"], 200.0, facecolor=INK_SAND, alpha=0.92, zorder=1)
-    ax_tr.axvline(m["start_ns"], color=INK_VERMILION, ls="--", lw=0.65, zorder=3)
-    ax_tr.axhline(4.50, color=BLACK, ls=":", lw=0.60, zorder=3)
-    ax_tr.plot(t_ns[::2], d3[::2], color="#1f3a52", lw=0.42, zorder=2)
-    ax_tr.text(135, 6.45, "120 hits (>66 ns)", ha="center", va="center", fontsize=4.7, fontweight="bold", color=INK_VERMILION)
-    ax_tr.set_xlim(0, 200); ax_tr.set_ylim(3.0, 7.6)
-    ax_tr.set_xticks([0, 100, 200]); ax_tr.set_xticklabels(["0", "100", "200 ns"], fontsize=4.5, color=BLACK)
-    ax_tr.set_yticks([4, 6]); ax_tr.set_yticklabels(["4", "6"], fontsize=4.5, color=BLACK)
-    ax_tr.tick_params(length=1.8, width=0.55, pad=1.0)
-    ax_tr.set_ylabel("Fe2–C", fontsize=4.6, color=BLACK, labelpad=1.2)
-    for sp in ("top", "right"): ax_tr.spines[sp].set_visible(False)
-    for sp in ("left", "bottom"): ax_tr.spines[sp].set_linewidth(0.60); ax_tr.spines[sp].set_color(BLACK)
-
-    ax_wb = fig.add_axes([2.02 / 3.25, 0.99 / 1.75, 1.11 / 3.25, 0.215 / 1.75], zorder=5)
-    b_counts = m["sv"]["bout_counts"]
-    n_bouts = len(b_counts)
-    cx = 0.0
-    for idx_b, cnt in enumerate(b_counts):
-        wp = 100.0 * cnt / m["sv"]["tot_hits"]
-        fc = INK_VERMILION if idx_b == n_bouts - 1 else "#d6e0ea"
-        ax_wb.barh([1], [wp], left=[cx], height=0.64, color=fc, edgecolor=BLACK if idx_b == n_bouts - 1 else "#8a99a8", lw=0.32)
-        cx += wp
-    for idx_b in range(n_bouts):
-        wp = 100.0 / n_bouts
-        fc = INK_VERMILION if idx_b == n_bouts - 1 else "#d6e0ea"
-        ax_wb.barh([0], [wp], left=[idx_b * wp], height=0.64, color=fc, edgecolor=BLACK if idx_b == n_bouts - 1 else "#8a99a8", lw=0.32)
-    halo_w = [pe.withStroke(linewidth=1.5, foreground="white")]
-    ax_wb.text(77.0, 1, "45.6%", ha="center", va="center", fontsize=4.7, fontweight="bold", color="white")
-    ax_wb.text(46.0, 0, f"1/{n_bouts} ({100.0 / n_bouts:.1f}%)", ha="center", va="center", fontsize=4.7, fontweight="bold", color=BLACK, path_effects=halo_w)
-    ax_wb.set_yticks([1, 0]); ax_wb.set_yticklabels(["Frame", "Bout"], fontsize=4.7, color=BLACK)
-    ax_wb.set_xlim(0, 100); ax_wb.set_ylim(-0.55, 1.55); ax_wb.set_xticks([])
-    ax_wb.tick_params(length=0, pad=1.8)
-    for sp in ("top", "right", "bottom"): ax_wb.spines[sp].set_visible(False)
-    ax_wb.spines["left"].set_linewidth(0.60); ax_wb.spines["left"].set_color(BLACK)
-
-    # Horizontal divider on right
-    ax.plot([1.83, 3.21], [0.94, 0.94], color=LIGHT_GRAY, lw=0.65, zorder=2)
-
-    # === BOTTOM-RIGHT: ΔE_prot Reversal Axis ===
-    xm = 2.53
-    halo = [pe.withStroke(linewidth=1.8, foreground="white")]
-    ax.text(xm, 0.875, "$\\Delta E_{\\mathrm{prot}}$ (V70A − DM, MV/cm)", ha="center", va="center",
-            fontsize=5.35, fontweight="bold", color=BLACK)
-
-    zx = xm + 0.01
-    sc = 0.56 / 3.0
-    ya_bot, ya_top = 0.195, 0.785
-    ax.plot([zx, zx], [ya_bot, ya_top], color=MID_GRAY, lw=0.70, ls="--", zorder=2)
-    ax.plot([zx - 3.0 * sc, zx + 3.0 * sc], [ya_bot, ya_bot], color=BLACK, lw=0.65, zorder=3)
-    for tv, tl in [(-2, "\u22122"), (0, "0"), (2, "+2")]:
-        tx = zx + tv * sc
-        ax.plot([tx, tx], [ya_bot - 0.022, ya_bot], color=BLACK, lw=0.65, zorder=3)
-        ax.text(tx, ya_bot - 0.038, tl, ha="center", va="top", fontsize=4.8, color=BLACK)
-
-    y1 = 0.655
-    x1_f, x1_b = zx + m["d_rw"] * sc, zx + m["d_rb"] * sc
-    ax.text(xm, y1 + 0.088, "Equal-run (9/9 ↓)", ha="center", va="center",
-            fontsize=5.0, fontweight="bold", color=BLACK, path_effects=halo, zorder=7)
-    ax.add_patch(FancyArrowPatch((x1_f, y1), (x1_b, y1), arrowstyle="-|>,head_length=3.2,head_width=2.1",
-                                 lw=1.25, color=BLACK, zorder=5))
-    ax.scatter([x1_f], [y1], s=18, color=INK_NAVY, edgecolor=BLACK, lw=0.60, zorder=6)
-    ax.scatter([x1_b], [y1], s=18, marker="s", color=INK_VERMILION, edgecolor=BLACK, lw=0.60, zorder=6)
-    ax.text(x1_f + 0.05, y1, f"+{m['d_rw']:.2f}", ha="left", va="center", fontsize=4.9, fontweight="bold", color=BLACK)
-    ax.text(x1_b - 0.05, y1, f"\u2212{abs(m['d_rb']):.2f}", ha="right", va="center", fontsize=4.9, fontweight="bold", color=INK_VERMILION)
-
-    y2 = 0.355
-    x2_f, x2_b = zx + m["d_fw"] * sc, zx + m["d_bw"] * sc
-    ax.text(xm, y2 + 0.088, "Pooled (3/9 flip)", ha="center", va="center",
-            fontsize=5.0, fontweight="bold", color=BLACK, path_effects=halo, zorder=7)
-    ax.add_patch(FancyArrowPatch((x2_f, y2), (x2_b, y2), arrowstyle="-|>,head_length=3.2,head_width=2.1",
-                                 lw=1.25, color=BLACK, zorder=5))
-    ax.scatter([x2_f], [y2], s=18, color=INK_NAVY, edgecolor=BLACK, lw=0.60, zorder=6)
-    ax.scatter([x2_b], [y2], s=18, marker="s", color=INK_VERMILION, edgecolor=BLACK, lw=0.60, zorder=6)
-    ax.text(x2_f, y2 - 0.085, f"+{m['d_fw']:.2f}", ha="center", va="center", fontsize=4.9, fontweight="bold", color=BLACK)
-    ax.text(x2_b, y2 - 0.085, f"\u2212{abs(m['d_bw']):.2f}", ha="center", va="center", fontsize=4.9, fontweight="bold", color=INK_VERMILION)
-
-    yl = 0.055
-    ax.scatter([xm - 0.38], [yl], s=13, color=INK_NAVY, edgecolor=BLACK, lw=0.50, zorder=6)
-    ax.text(xm - 0.33, yl, "Frame", ha="left", va="center", fontsize=4.8, color=BLACK)
-    ax.scatter([xm + 0.03], [yl], s=13, marker="s", color=INK_VERMILION, edgecolor=BLACK, lw=0.50, zorder=6)
-    ax.text(xm + 0.08, yl, "Encounter", ha="left", va="center", fontsize=4.8, color=BLACK)
-
-    SUB_DIR.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT_PNG, dpi=300, facecolor="white")
-    plt.close(fig)
-
-    im = Image.open(OUT_PNG).convert("RGB")
-    assert im.size == (975, 525), f"Unexpected TOC size: {im.size}"
-    im.save(OUT_TIF, format="TIFF", dpi=(300, 300), compression="tiff_lzw")
-    print(f"[OK] {OUT_PNG} ({im.size[0]} x {im.size[1]} px)")
-    print(f"[OK] {OUT_TIF} ({im.size[0]} x {im.size[1]} px)")
-    return 0
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--root", type=Path, default=ROOT, help="Repository with PyMOL assets")
+    ap.add_argument("--out", type=Path, help="Destination for PNG and TIFF")
+    ap.add_argument("--pdf", action="store_true", help="Also retain a vector PDF proof")
+    args = ap.parse_args()
+    output = args.out or args.root / "manuscript" / "acs_catalysis_submission"
+    output.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory() as temp:
+        src = Path(temp) / (stem + ".pdf")
+        plot(args.root, src)
+        export(src, output)
+        if args.pdf:
+            (output / src.name).write_bytes(src.read_bytes())
+    print(f"[OK] Four-enzyme TOC, 975 x 525 px at 300 dpi, in {output}")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
