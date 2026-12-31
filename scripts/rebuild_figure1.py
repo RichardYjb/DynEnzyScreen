@@ -16,7 +16,7 @@ import subprocess
 import tempfile
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 from pathlib import Path
 from xml.sax.saxutils import escape
 import os, math, base64, re
@@ -33,7 +33,6 @@ FIGURES = ROOT / "manuscript" / "figures"
 D = FIGURES / "pymol_assets"
 dest = FIGURES / "nature_edition"
 stem = "fig1_nature"
-legend_count = "17 trajectories shown"
 W, H = 180 / 25.4 * 72, 438
 families = ["Nitrogenase", "PLA2G15", "AOX1", "IsPETase"]
 
@@ -111,7 +110,7 @@ def fonts():
                  for w in ("normal", "bold"))
 
 
-def rasterize(path, regular_font):
+def rasterize(path):
     executable = os.environ.get("PDFTOPPM") or shutil.which("pdftoppm")
     if executable:
         with tempfile.TemporaryDirectory() as folder:
@@ -128,12 +127,6 @@ def rasterize(path, regular_font):
             rgb = bitmap.to_pil().convert("RGB").copy()
             bitmap.close()
             page.close()
-    # The final panel-c legend was typeset directly at 600 dpi, unlike
-    # the other vector labels. Draw it once on the reserved blank line.
-    label_font = ImageFont.truetype(str(regular_font), size=54)
-    painter = ImageDraw.Draw(rgb)
-    x = min(3705, rgb.width - 34 - round(painter.textlength(legend_count, font=label_font)))
-    painter.text((x, 1875), legend_count, anchor="ls", fill="black", font=label_font)
     target = (round(W*300/72), round(H*300/72))
     rgb.resize(target, Image.Resampling.LANCZOS).save(dest/(stem+'.png'), dpi=(300, 300))
 
@@ -148,7 +141,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "plate.pdf"
         draw_plate(inputs, path, vector=False)
-        rasterize(path, font_files[0])
+        rasterize(path)
     draw_plate(inputs, dest / (stem + ".pdf"), vector=True)
     print("Wrote", dest / (stem + ".png"))
 
@@ -339,12 +332,14 @@ def draw_plate(inputs, path, vector):
         mid(x,203,geom,6.95)
     # c. Reproduce per-run observations, including zeros, under the same axis.
     panel(225,'c','Geometric occupancy (%)')
-    bar(274,219.3,11,5.5,gray)
-    txt(289,225,'Mean across runs',6.5)
-    mark(359,222.5,white,'o',1.85)
-    txt(365,225,'Individual run',6.5)
-    if vector:
-        txt(W-4,225,legend_count,6.5,'right')
+    # Unlike Figure 5, this panel shows only the retained V70A and DM
+    # trajectories, the tail-in AOX1 poses, and all four IsPETase models.
+    assert [sum(map(len, group.values())) for group in values] == [6,4,3,4]
+    mid(252,225,'17 runs    6 nitrogenase, 4 PLA2G15, 3 tail-in AOX1, 4 IsPETase',6.65)
+    bar(370,219.3,11,5.5,gray)
+    txt(385,225,'Mean across runs',6.5)
+    mark(453,222.5,white,'o',1.85)
+    txt(459,225,'Individual run',6.5)
     COL=[[sage,navy],[navy,sky,coral],[brick,ochre,slate],[slate,navy,ochre,purple]]
     observations=0
     for j,(cx,data) in enumerate(zip(centers,screen)):

@@ -1,18 +1,22 @@
-# Supporting Information — DynEnzyScreen Quantitative Tables, Audits & SHA-256 Provenance (v7)
+# DynEnzyScreen supporting data and provenance
 
-> Auto-compiled directly from CODATA-corrected JSON evaluation receipts and multi-replicate Phase 2b / Round-3 audit outputs (32 unique MD trajectories, 58,119 verified frames across 4 enzyme families). Electric fields reported in MV/cm at ε_eff = 4 (CODATA 2018 constant 1439.9645 MV/cm at ε_eff = 1). Protein force field verified as `leaprc.protein.ff14SB` in newly built `IsPETase` `tleap` logs and `CMAP_COUNT = 0` (ruling out `ff19SB`, consistent with `ff14SB`) across all archived `.prmtop` files.
+> The primary dataset comprises 58,119 frames from 32 unique trajectories across four enzyme systems. Seven additional 200 ns trajectories from the historical nitrogenase campaign enter sensitivity analyses only (Table S4C, Part 9). Fields are reported in MV/cm at ε_eff = 4. The IsPETase build logs specify `leaprc.protein.ff14SB`. The archived protein topologies have `CMAP_COUNT = 0`, which does not uniquely identify the force field.
 
 ## Note S1. Software Implementation, Trajectory Discovery Rules, Dielectric Storage Conventions & Offline Rebuild Scope
 
 - **Read-only trajectory discovery, residue-identity guards & upstream NPZ/water-shell exports (`dynenzy_amber.py`, `scripts/export_group_b_per_frame_npz.py`, `water_shell_lef_ablation.py`)**: Source AMBER trajectories are discovered according to TOML manifest rules (`completed_segments_strict` enforcing per-segment `complete.json` boundaries for AOX1 at `stride = 1`; `completed_segments` at `stride = 10` for PLA2G15; `explicit_files` at `stride = 1` for 3U7Q and IsPETase). After `cpptraj autoimage` and Cα alignment, solute exports (`stripped.prmtop`, Frame-0 `init.inpcrd`, `stripped_aligned.nc`) pass automated atom-count, residue-order, `%FLAG CHARGE` (`18.2223` scaling), and finite-coordinate checks. Because `cpptraj closest` reorders unbonded cofactors during explicit-water extraction (e.g., shifting nitrogenase `FE2` from residue 1027 to 1020), `water_shell_lef_ablation.py` (`python3 water_shell_lef_ablation.py --work-dir <work-dir> --check-full-water`) automatically builds `solute_wat40.prmtop`/`solute_wat40.nc` via `cpptraj closest 40 <center> noimage oxygen`, resolves `FE2` and `CO2` by unique residue name, and evaluates the `:WAT,HOH`-excluded dry environment (`E_env_only` in `Table S3`) alongside `+5 Å` and `+8 Å` water shells. Running `python scripts/export_group_b_per_frame_npz.py` (with no arguments or `--verify-local`; imports `SciPy` `scipy.io.netcdf_file`) verifies the exact SHA-256 digests and checksums of both archived bundles (`3u7q_group_b_per_frame.npz` [60 arrays; `V70A_data_md1`: 72 proximal, 12 hits, hit mean `+2.365907`, all-frame mean `−3.189241 MV/cm`] and `3u7q_extra_noexit_per_frame.npz` [15 arrays across `mutate_Ala/md4/attempt_011/md1.nc`, `double_mutate/md4/attempt_035/md1.nc`, and `double_mutate/md6/attempt_024/md1.nc`]), whereas `--build-solute-exports --export-npz` and `--build-extra-solute-exports --export-extra-npz` re-extract them from raw AMBER `.prmtop`/`.nc` coordinates (agreeing within floating-point `float32` NetCDF trajectory tolerance `max|ΔE| ≤ 2 × 10⁻⁴ MV/cm`, distinct from exact SHA-256 file-digest verification of the archived `.npz` files).
 - **JSON dielectric conventions & autocorrelation estimator (`dynenzy_core.py`, `run_phase2_audits.py`)**: The two `benchmark_details.json` receipts store raw projected fields at `ε_eff = 1`, whereas fields suffixed `eps4` in family-specific and water-shell audit JSONs are already scaled to `ε_eff = 4` (used strictly for uniform display, including explicit-water shells). For an `N`-frame distance or field series, normalized FFT autocorrelation pairs `(1, 2)` through `(2M − 1, 2M)` with `M = floor(min(floor(N/2), 500)/2) − 1` (lag `498` for `N = 2,000`; lag `360` for `N = 724`) are summed up to the last positive pair sum `S`, giving `τ_int = max(1, 1 + 2S)` and `N_eff = N / τ_int`.
-- **Three-tier offline verification & rebuild scope (`reproduce_all_audits.py`)**: Table S6 lists 34 locally verified files (9 core/audit/export Python scripts, 2 TOML configs, 18 JSON/CSV/MD receipts, 2 derived CSVs, and 3 per-frame `.npz` arrays including `3u7q_extra_noexit_per_frame.npz`) plus 6 upstream items documented by archived SHA-256 digests only (verified environment: `Python 3.12.7`, `NumPy 2.0.2`, `SciPy 1.14.1`, `Matplotlib 3.9.3`, `Pillow 11.0.0`, `python-docx 1.2.0`). In the public GitHub archive (`https://github.com/RichardYjb/DynEnzyScreen`), the supplied scripts (`scripts/export_group_b_per_frame_npz.py --verify-local`, `scripts/run_round3_audits.py`, and `scripts/orientation_audit.py`) verify the archived `.npz` checksums and directly reproduce selected geometric, radial-bin, and PLA2G15 diagnostics, while the archived per-frame arrays (`3u7q_group_b_per_frame.npz` and `3u7q_extra_noexit_per_frame.npz`) also allow independent calculation of all Table S4C field contrasts and sensitivity analyses (68-setting cutoff-by-gap scan, 40-triplet subsets, 9-pair field LOO, covariance, and Kitagawa terms). Rebuilding the complete manuscript, figures, TOC graphics, and Word documents (`python reproduce_all_audits.py --rebuild`) additionally requires the companion figure/table/Word build scripts and manuscript inputs, while coordinate-level re-extraction requires the original AMBER `.prmtop`/`.nc`/`.rst7` files.
+- **Public workflow.** From the repository root, run `python -m pip install -r requirements.txt` in a clean Python 3.12 environment, then `python reproduce_all_audits.py --rebuild`. The workflow uses archived arrays, analysis records and PyMOL views to regenerate numerical outputs, SI data tables, figures and the TOC graphic. Private author inputs are needed for Word documents. Re-extracting coordinates requires the original AMBER files.
+- **File provenance.** Table S6 covers 34 available files and six upstream digests. Its entry for `reproduce_all_audits.py` cites the historical version preserved under `provenance/905e425/`. The current driver stages that copy for file verification. See `ENVIRONMENT.md` for rendering dependencies.
+- **Scope of the archived benchmark.** The historical `ablation_summary.json` remains available to reproduce the archive. Its author-defined categories mix experimental context with simulated poses and do not provide independent activity labels. Tables S2A and S2B report the geometric and experimental information separately.
 
 ---
 
-## Table S1. Master 21-Trajectory Comparative Benchmark Summary
+## Table S1. Archived trajectory summaries and IsPETase structure preparation
 
-### Table S1A. Internal 3-Family Comparative Cohort (`benchmark_v1_1`, 17 trajectories, 32,119 frames)
+### Table S1A. Archived benchmark for 17 trajectories (32,119 frames)
+
+For nitrogenase, this table retains the historical single-O angle criterion (70°–135°) and selected-solute field mask excluding FeMo-co. Figure 5 and Table S2A use both angles (60°–120°). Table S4A lists both angular definitions and reports the protein-only fields separately. A67 and Q192 in the archive refer to variants V70A and H195Q. Topology positions 67 and 192 correspond to sequence positions 70 and 195. DM denotes V70A/H195Q. This set of 17 trajectories differs from that in Figure 1c.
 
 | Family | System ID | T_MD | Env. | Len. | Str. | Frames | n_NAC | n_clean | Primary Axis | Fr-0 | NAC% | ΔG_conf (310.15 K) | Med (IQR) | NAC-Med | Coll. |
 |---|---|---|---|---|---:|---:|---:|---:|---|:---:|---:|---:|---:|---:|---:|
@@ -54,26 +58,39 @@
 
 > Stage audit shows that after `min1`, the angles were below `90°` in all four structures (`85.1°–88.0°`; three crossed `90°` during `min1`, whereas `ThermoPETase` started at `89.45°`) and relaxed further during unrestrained minimization (`min2`, `68.9°–73.3°` at `d = 2.99–3.11 Å`), while the first recorded distance `> 5.0 Å` occurred at `eq2` for `WT` (`7.75 Å`; `7.93 Å / 89.9°` at `cpptraj autoimage` `prod_frame0` vs `75.64 Å` across the unimaged periodic box boundary) and at `prod_frame0` for `ThermoPETase` (`7.48 Å`).
 
+With distance ≤3.50 Å and the upper angle bound fixed at 120°, the lower angle threshold affects how many of the four structures qualify initially, after Min1 and after Min2, in that order. Counts by threshold are 85° (4, 4, 0), 90° (3, 0, 0), 95° (0, 0, 0). All four structures lie below 85° after Min2.
+
 ---
 
-## Table S2. Retrospective Classification Sensitivity, Label Basis & PLA2G15 Window Audits
+## Table S2. Geometric thresholds, experimental context and PLA2G15 orientation
 
-### Table S2A. Single-Frame MD Baselines vs Retrospective Illustrative NAC-Only Threshold, Single-O vs Dual-O Rule, and 17-vs-21 Cohort Sensitivity (LEF Excluded from Binary Gate)
+### Table S2A. Per-trajectory sensitivity to the minimum fraction of aligned frames
 
-| Method / Criterion | TP | FP | TN | FN | Accuracy | Precision | Recall | F1 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Production Frame-0 NAC | 0 | 3 | 11 | 3 | 64.7% | 0.00 | 0.00 | **0.00** |
-| Random Single-Frame (10,000 MC) | 0.66 | 0.37 | — | — | 84.2 ± 5.4% | 0.45 ± 0.46 | 0.22 ± 0.24 | **0.29 ± 0.29** |
-| Core 17 Single-O: NAC ≥ 5% | 3 | 4 | 10 | 0 | 76.5% | 0.43 | 1.00 | **0.60** |
-| Core 17 Single-O: NAC ≥ 10% | 3 | 1 | 13 | 0 | 94.1% | 0.75 | 1.00 | **0.86** |
-| Core 17 Single-O: NAC ≥ 15% | 3 | 0 | 14 | 0 | 100.0% | 1.00 | 1.00 | **1.00** |
-| Core 17 Single-O: NAC ≥ 20% | 3 | 0 | 14 | 0 | 100.0% | 1.00 | 1.00 | **1.00** |
-| Core 17 Single-O: NAC ≥ 21% | 2 | 0 | 14 | 1 | 94.1% | 1.00 | 0.67 | **0.80** |
-| Core 17 Dual-O [60°,120°]: NAC ≥ 15% | 3 | 0 | 14 | 0 | 100.0% | 1.00 | 1.00 | **1.00** |
-| Core 17 Dual-O [60°,120°]: NAC ≥ 20% | 2 | 0 | 14 | 1 | 94.1% | 1.00 | 0.67 | **0.80** |
-| Ext 21 (+4 Unfilt 3U7Q) Single-O: NAC ≥ 15% | 3 | 0 | 16 | 2 | 90.5% | 1.00 | 0.60 | **0.75** |
-| Ext 21 (+4 Unfilt 3U7Q) Dual-O: NAC ≥ 15% | 3 | 0 | 16 | 2 | 90.5% | 1.00 | 0.60 | **0.75** |
-| Ext 21 (+4 Unfilt 3U7Q) Dual-O: NAC ≥ 20% | 2 | 0 | 16 | 3 | 85.7% | 1.00 | 0.40 | **0.57** |
+| Run | Hits / N | Hit % | ≥5% | ≥10% | ≥15% | ≥20% | ≥21% |
+|---|---:|---:|:---:|:---:|:---:|:---:|:---:|
+| DPG run 1 | 404/1,965 | 20.56% | Yes | Yes | Yes | Yes | No |
+| R22 run 1 | 131/1,959 | 6.69% | Yes | No | No | No | No |
+| B23 run 1 | 103/1,965 | 5.24% | Yes | No | No | No | No |
+| B23 run 2 | 0/2,000 | 0.00% | No | No | No | No | No |
+| ERL head-in | 0/2,000 | 0.00% | No | No | No | No | No |
+| E2M head-in | 0/2,000 | 0.00% | No | No | No | No | No |
+| ETH head-in | 0/2,000 | 0.00% | No | No | No | No | No |
+| ERL tail-in | 442/2,000 | 22.10% | Yes | Yes | Yes | Yes | Yes |
+| E2M tail-in | 2/1,900 | 0.11% | No | No | No | No | No |
+| ETH tail-in | 25/1,800 | 1.39% | No | No | No | No | No |
+| WT run 1 | 114/2,000 | 5.70% | Yes | No | No | No | No |
+| WT run 2 | 12/2,000 | 0.60% | No | No | No | No | No |
+| WT run 3 | 8/2,000 | 0.40% | No | No | No | No | No |
+| V70A run 1 | 342/1,806 | 18.94% | Yes | Yes | Yes | No | No |
+| H195Q run 1 | 3/724 | 0.41% | No | No | No | No | No |
+| DM run 1 | 40/2,000 | 2.00% | No | No | No | No | No |
+| DM run 2 | 152/2,000 | 7.60% | Yes | No | No | No | No |
+| V70A unmon. run 2 | 0/2,000 | 0.00% | No | No | No | No | No |
+| V70A unmon. run 3 | 0/2,000 | 0.00% | No | No | No | No | No |
+| H195Q unmon. run 2 | 0/2,000 | 0.00% | No | No | No | No | No |
+| H195Q unmon. run 3 | 29/2,000 | 1.45% | No | No | No | No | No |
+
+The first 17 rows correspond to Figure 5. The last four are unmonitored nitrogenase trajectories in Group A (Table S4A). We used both Fe2–C–O angles (60°–120°) and a 4.50 Å distance cutoff in all nitrogenase rows. PLA2G15 and AOX1 use the reaction-specific criteria in Section 2.4. Yes indicates that the unrounded occupancy reached the indicated threshold. These cutoffs illustrate sensitivity to the rule and do not define catalytic activity.
 
 #### Fixed-Angle `60°–120°` Single-O vs Dual-O Control on `3U7Q A67_md1` (`N = 1806`)
 
@@ -85,31 +102,22 @@
 
 > Within the fixed `60°–120°` window, `26` frames satisfy only `O` and `32` frames satisfy only `O1`; requiring dual-O drops occupancy below the `20%` cutoff. Separately, under the original `70°–135°` window (which also alters the angle range), `O` gives `416/1,806 (23.03%)` vs swapped `O1` `453/1,806 (25.08%)`.
 
-### Table S2B. Retrospective Label Assignment Distinguishing Author-Assigned Lower-Occupancy Classes from Experimental Negatives (17 Core + 4 New Unfiltered 3U7Q Runs = 21 Extended Unfiltered Cohort)
+### Table S2B. Experimental context by compound or variant and the corresponding simulated conditions
 
-| System ID | Assigned Class | Experimental / Mechanistic Basis & Preset Pose |
-|---|---|---|
-| `PLA2G15_DPG_md1` | High-occ. ref | Exp. active ref: DOPG primary sn-1 ester (fast glycerophospholipid [15,16]) |
-| `PLA2G15_R22_md1` | Lower-occ. (exploratory) | Exp. isomer: R,R-2,2'-BMP secondary sn-2 ester (differs in stereochem & site) |
-| `PLA2G15_B23_md1` | Lower-occ. (exploratory) | Exp. active S,S-2,3'-BMP primary sn-3' ester (rep 1; exploratory vs DPG [16]) |
-| `PLA2G15_B23_md2` | Lower-occ. (exploratory) | Exp. active S,S-2,3'-BMP primary sn-3' ester (rep 2; exploratory vs DPG [16]) |
-| `AOX1_ERL_md1` | Lower-occ. (control) | Preset head-in C2 oxidation pose (no C2 geometry met the criterion in this trajectory; compound is active experimentally [18]) |
-| `AOX1_E2M_md1` | Lower-occ. (preset ctrl) | Preset head-in geometry control (distance-only C2 approach; compound retains 0.21 min⁻¹ μM⁻¹ inactivation [18]) |
-| `AOX1_ETH_md1` | Lower-occ. (assay ctrl) | Preset head-in 4H-erlotinib saturated ethyl control (no observable AOX1 inactivation under Ref. 18 assay conditions) |
-| `AOX1_ERL_tail_md1` | High-occ. ref | Exp. active: alkyne-in erlotinib inactivator (0.43 min⁻¹ μM⁻¹ [18]) |
-| `AOX1_E2M_tail_md1` | Lower-occ. (lower active) | Exp. lower active: C2-Me alkyne analogue (0.21 min⁻¹ μM⁻¹, active inactivator [18]) |
-| `AOX1_ETH_tail_md1` | Lower-occ. (assay ctrl) | 4H-erlotinib saturated ethyl tail control (no alkyne; no observable AOX1 inactivation under Ref. 18 conditions) |
-| `3U7Q_E2_WT_md1` | Lower-occ. (exp. lower) | Exp. lower (~10% formate e⁻ flux [19]); unfiltered rep 1 |
-| `3U7Q_E2_WT_md2` | Lower-occ. (exp. lower) | Exp. lower (~10% formate e⁻ flux [19]); unfiltered rep 2 |
-| `3U7Q_E2_WT_md3` | Lower-occ. (exp. lower) | Exp. lower (~10% formate e⁻ flux [19]); unfiltered rep 3 |
-| `3U7Q_E2_A67_md1` | High-occ. ref | Exp. highest (~30% formate e⁻ flux [19]); archived unfiltered rep 1 |
-| `3U7Q_E2_Q192_md1` | Lower-occ. (exp. neg) | Exp. impaired (~0% formate e⁻ flux [19]); archived unfiltered rep 1 |
-| `3U7Q_E2_DM_md1` | Lower-occ. (exp. mid) | Exp. intermediate (~20% formate e⁻ flux [19]); unfiltered rep 1 (shared A∩B) |
-| `3U7Q_E2_DM_md2` | Lower-occ. (exp. mid) | Exp. intermediate (~20% formate e⁻ flux [19]); unfiltered rep 2 (shared A∩B) |
-| `3U7Q_E2_A67_unfilt_md2` | High-occ. (ext21 FN) | Exp. highest (~30% flux [19]); new unmonitored rep 2 (first saved >9 Å at 0.3 ns; 0 hits) |
-| `3U7Q_E2_A67_unfilt_md3` | High-occ. (ext21 FN) | Exp. highest (~30% flux [19]); new unmonitored rep 3 (frame 0 already >9 Å [0.0 ns]; 0 hits) |
-| `3U7Q_E2_Q192_unfilt_md2` | Lower-occ. (ext21 TN) | Exp. impaired (~0% flux [19]); new unmonitored rep 2 (first saved >9 Å at 0.8 ns; 0 hits) |
-| `3U7Q_E2_Q192_unfilt_md3` | Lower-occ. (ext21 TN) | Exp. impaired (~0% flux [19]); new unmonitored rep 3 (first saved >9 Å at 31.6 ns; 29 hits) |
+| Enzyme | Ligand or variant | Simulated pose or cohort | Experimental context |
+|---|---|---|---|
+| PLA2G15 | DPG | Primary sn-1 ester, one run | DOPG substrate [15,16] |
+| PLA2G15 | R22 | Secondary sn-2 ester, one run | R,R-2,2'-BMP differs from B23 in stereochemistry and acyl position [16] |
+| PLA2G15 | B23 | Primary sn-3' ester, two runs | S,S-2,3'-BMP is hydrolyzed by PLA2G15 [16] |
+| AOX1 | ERL | Head-in and tail-in, one run each | Erlotinib inactivation efficiency 0.43 min⁻¹ μM⁻¹ [18] |
+| AOX1 | E2M | Head-in and tail-in, one run each | 2-Methylerlotinib inactivation efficiency 0.21 min⁻¹ μM⁻¹ [18] |
+| AOX1 | ETH | Head-in and tail-in, one run each | No detectable inactivation by 4H-erlotinib under the assay conditions [18] |
+| Nitrogenase | WT | Three Group A runs shared with Group B | About 10% of electron flux to formate [19] |
+| Nitrogenase | V70A | One archived and two additional unmonitored Group A runs | About 30% of electron flux to formate [19] |
+| Nitrogenase | H195Q | One archived and two additional unmonitored Group A runs | Little to no electron flux to formate [19] |
+| Nitrogenase | V70A/H195Q | Two Group A runs shared with Group B | About 20% of electron flux to formate [19] |
+
+Repeated runs and alternative starting poses share the same experimental observation. For AOX1, the reported inactivation efficiencies are k_inact/K_I. For nitrogenase, the percentages describe electron allocation to formate. Neither quantity is an MD occupancy. Reference numbers follow the main text.
 
 ### Table S2C. Human PLA2G15 (310.0 K) Joint NAC% Angle-Window Sensitivity (`d ≤ 3.5 Å`), Same-Distance Conditional Angle Rates & Post-Hoc Narrow Shells
 
@@ -134,6 +142,8 @@
 | `PLA2G15_B23_md1` (1965) | `MET166` (`Met199`) | -5.211 | -3.610 | -1.518 | -2.091 | -1.601 | 29.1% | 42.1% | 63.9% | -0.1438 |
 | `PLA2G15_B23_md2` (2000) | `ASH13` (`Asp46`) | -3.616 | -3.331 | -2.772 | -0.559 | -0.285 | 76.7% | 83.2% | 74.0% | -0.1438 |
 | `PLA2G15_B23_md2` (2000) | `MET166` (`Met199`) | -4.583 | -3.183 | -1.212 | -1.971 | -1.400 | 26.5% | 38.1% | 57.9% | -0.1438 |
+
+Across all 1,965 clean DPG frames, backbone atoms accounted for 75.2% and 68.8% of the respective ASH13 and MET166 mean contributions. Each percentage uses the corresponding whole-residue mean as denominator.
 
 ---
 
@@ -202,6 +212,8 @@
 
 ## Table S4A. Nitrogenase 3U7Q (300.0 K) — Group A Unfiltered Ensemble (`n = 11` Trajectories, 20,530 Frames; Shares 5 Runs* with Group B)
 
+The four additional unmonitored runs are distinct from the historical campaign in Table S4C, Part 9. The two V70A runs (A67_unfilt_md2 and A67_unfilt_md3) contributed 4,000 frames with no hits. The H195Q counterparts contributed 4,000 frames with 29 hits. A trajectory with no aligned frame contributes to the occupancy denominator but has no hit-conditioned field mean.
+
 | System | N | Dist ≤ 4.5 Å | Orig O | Dual-O [60°,120°] (ΔG 300 K) | Dual-O [45°,135°] | min≥70° | H1 / H2 | Dual-O Med (Sol / Prot) | Prot Mean: pos192 + Rest = Total | Exit >9 Å / d_med | Full-Traj N_eff (d / E) |
 |---|---:|---:|---:|---:|---:|---:|---|---:|---|---|---:|
 | `3U7Q_E2_WT_md1`* | 2000 | 42.80% | 10.30% | **5.70%** (1.71) | 15.00% | 2.65% | 2.3% / 9.1% | -3.68 / **-4.29** | HIE192 -1.06 + (-3.26) = **-4.32** | core unfilt. | 8.8 / 54.7 |
@@ -218,7 +230,7 @@
 
 ## Table S4B. Nitrogenase 3U7Q (300.0 K) — Group B Cavity-Retained Multi-Replicate Selection (`n = 12`, `3 × 200 ns/variant`, 24,000 Frames; Shares 5 Runs* with Group A)
 
-> Unrestrained (`ntr = 0`) 200 ns runs retained inside the 9.0 Å active-site region (`WT md1–md3`* and `DM_data_md1/2`* coincide by MD5 with Group A `WT md1–md3` & `DM md1–md2`; archival filesystem inventory in Table S4C Part 6 documents `28` monitored `attempt_*` runs across `md2–md4` for `V70A` [min `2.3 ns`], `136` across `md1–md5` for `H195Q` [min `0.5 ns`], and `5` runs across `md1–md3` [`91` total across `md1–md6`, min `4.5 ns`] for `DM`). Cumulative radial cutoffs (DM vs WT): `≤ 3.80 Å` cond. `2.59% vs 2.00%` (joint `0.05% vs 0.10%`); `≤ 4.15 Å` cond. `8.71% vs 3.31%` (joint **reverses `0.48% vs 1.00%`**); `≤ 4.50 Å` cond. **`32.65% vs 4.92%`** (joint `4.22% vs 2.23%`; pooled-radial weighted `25.81% vs 5.15%`). `Bouts` counts contiguous `d ≤ 4.50 Å` episodes separated by `≥ 0.5 ns` gaps; `4.15–4.50 Å` reports dual-O pass rate strictly within the outer shell (`n_dual60 / n_prox_bin`). Half-2 means: `DM 5.57% > V70A 4.33% > WT 3.20% > H195Q 0.30%`.
+> Group B includes three WT runs and three retained runs for each mutant. The WT runs and DM runs 1 and 2 are shared with Group A. We used a 4.50 Å distance cutoff and both 60°–120° angle criteria. An interruption of at least five consecutive frames beyond the cutoff separates two contacts at the 0.1 ns sampling interval. The 4.15–4.50 Å column reports the angular pass rate among outer-shell frames.
 
 | System | N | Dist ≤ 4.5 Å | Dual-O [60°,120°] (ΔG 300 K) | Dual-O [45°,135°] | min≥70° | P(60\|d≤4.5) | Bouts (≤4.5 Å) | 4.15–4.50 Å (%) | H1 / H2 | Dual-O Med (Sol / Prot) | Prot Mean: pos192 + Rest = Total | Full-Traj N_eff |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---|---:|
@@ -325,11 +337,55 @@
 
 > Note: Post-hoc check reusing the same Group B trajectories (`6,000` frames per variant). Lowering `d_max` from `4.50` to `4.45 Å` removes `7` outermost `V70A` hits and `53` outermost `DM` hits (`4.38% → 4.27%` vs `4.22% → 3.33%`), showing that the near-equality of aggregate joint occupancies depends on the `4.50 Å` upper cutoff (extending post hoc to `4.55 Å` yields `273` [`4.55%`] vs `301` [`5.02%`], reversing in `1/9` leave-one-out pairs), whereas per-trajectory outer-shell hit shares (`(4.15, d_max]` divided by `≤ d_max` hits, algebraically equal to `1 − J(4.15)/J(d_max)`) remain non-overlapping across all `7` nonempty outer intervals (`4.20–4.50 Å`).
 
-### Part 6–10: Pocket Steric-Free Rotational Reference, Weighting-Unit Reversal, 9-Pair LOO & Joint 68-Setting / Boundary Sensitivity, Complete 16-Run 200-ns Archival Cohort & Expanded 4-vs-5 Field Verification, and Rotational Grid Convergence
+### Parts 6–11. Selected trajectories, weighting and sensitivity to the sampling scheme
 
-- **Two equal-trajectory shell definitions (Part 7)**: Assigning weight `1/n_hit_run` to each hit *before* shell conditioning yields `V70A` inner `+1.467` and outer `−2.878 MV/cm` vs `DM` inner `−1.282` and outer `−1.462 MV/cm` (outer `Δ = −1.416 MV/cm`, recombining identically with `p_inner = 0.6100, 0.1049` to `−0.227` vs `−1.443`, `Δ = +1.216 MV/cm`, `C = +1.143`, `W = +0.073`; Figure 2f open diamonds). Computing run-specific shell means *first* and averaging the three runs gives `V70A` inner `+1.000` and outer `−2.258` (`[−1.053, −6.299, +0.580]`) vs `DM` inner `−1.549` and outer `−1.452` (`[−3.201, −5.723, +4.568]`, outer `Δ = −0.805 MV/cm`; Table 1 Col. 5).
-- **Exact sample covariance identity, 9-pair LOO, 68-setting cutoff×gap scan & boundary-bout check (Part 8)**: Across hit-containing bouts `b` (`0.5 ns` gap), `E_frame − E_bout = Cov(h_b, e_b)/mean(h_b)` (divisor `B`) equals `+3.046 MV/cm` in `V70A` (`B = 17, mean h = 15.47, Cov = +47.12`) and `−1.896 MV/cm` in `DM` (`B = 117, mean h = 2.16, Cov = −4.10`), explaining `+3.046 − (−1.896) = +4.942 MV/cm = +2.473 − (−2.468)` (`+1.936` within-trajectory + `+3.005` [60.8%] between-trajectory arithmetic partition). Weighting bout means `e_b` by `1` (equal bout), `h_b` (hit count), `n_b` (proximal frames), or `L_b` (bout frame span) yields `V70A − DM = −2.468, +2.473, +1.563, +1.349 MV/cm`. Omitting the final `V70A_data_md3` bout (`1,339` span, `1,248` proximal, `120` hits, mean `+3.917`) gives `−1.023` (frame-wt) and `−2.919 MV/cm` (bout-wt); symmetrically omitting all bouts whose proximal segment touches frame `0` or `1,999` at `0.5 ns` removes `4` `V70A` bouts (`198/263` hits) and `0` `DM` bouts (`pooled −1.28 → −3.01`, `equal-run −1.02 → −2.43 MV/cm`; at `1.0 ns`, `V70A_data_md3` has `0` interior hit bouts); excluding all single-hit bouts (`h_b ≥ 2`: `12` vs `46` bouts) gives `+3.912` (frame-wt) and `+1.080 MV/cm` (bout-wt). Across the `9` overlapping 2-vs-2 LOO pairs at `R = 4.50 Å` and `0.5 ns`, the pooled positive-to-negative zero-crossing (`17/17` upper cutoffs at `0.5 ns`, `59/68` across `17 × 4` cutoff-by-gap combinations) persists in `3/9` pairs (`V1/D1`, `V1/D3`, `V2/D2`), whereas with trajectories weighted equally, switching from frame to bout averaging within trajectories (`−2.54, −1.34, −1.98` in `V70A`; `+0.37, −0.09, +0.63 MV/cm` in `DM`; full-sample `Δ` shift `−2.254 MV/cm` from `+1.216` to `−1.039`) lowers `V70A − DM` in all `9/9` LOO pairs (`−2.76` to `−1.80 MV/cm`, crossing zero in `1/9`) at each of the `4` gaps (`0.1, 0.2, 0.5, 1.0 ns`), in `68/68` full-sample cutoff-by-gap settings, and in `600/612` overlapping LOO checks (counterexample at `R = 5.00 Å, 1.0 ns` omitting `V1/D3`: `+2.36 → +3.04 MV/cm`).
-- **Complete 16-run 200-ns archival cohort, outer-share bounds & expanded-sample sensitivity analysis (Parts 9 & 11)**: Across all archived 200-ns completions (`4 V70A`: `342/8,000 = 4.28%`; `6 DM`: `369/12,000 = 3.08%`, or `5` no-exit `DM`: `363/10,000 = 3.63%` excluding `md3/attempt_002` [`> 9 Å` at `22.2 ns`, end `50.28 Å`]; `6 H195Q`: `174/12,000 = 1.45%`), full 2,000-frame `max|Δd| ≤ 8 × 10⁻⁶ Å` checks and 16-hex 4-atom float32 `SHA-256` prefixes confirm that the 9 selected `data/md1..3` trajectories are retrospectively consistent with the first three qualifying (`≤ 9.0 Å`) 200-ns trajectories per variant when source files are ordered by `mtime` (exact historical selection time cannot be established from file metadata alone). Even under worst-case shell assignment of the `79` extra `V70A` and `116` (`110` no-exit) extra `DM` hits, frame-weighted outer share is bounded by `≤ 171/342 = 50.00%` (`V70A`) vs `≥ 224/369 = 60.70%` (`61.71%` no-exit `DM`, min gap `+10.70 / +11.71 pp`); direct coordinate counts give `143/342 = 41.81%` (`V70A`) vs `311/369 = 84.28%` (`309/363 = 85.12%` across `5` no-exit `DM`, `+26.10 to +55.93 pp` across all `40` `3-vs-3` triplets). In the `1 vs 2` additional no-exit trajectories alone (`3u7q_extra_noexit_per_frame.npz`), outer share was higher in `DM` under equal frame weight (`77.27% vs 64.56%`) but lower under equal hit-bout weight (`81.19% vs 87.48%`, driven by `V70A md4` bout frames `242–1,359` [`42/79` hits, `17` outer, `−4.14 MV/cm`]), trajectory-balanced `Δ` increased by `+1.10 MV/cm` (`−1.87 → −0.77`), and pooled `Δ` stayed positive (`+1.55 → +1.13 MV/cm`). In the expanded `4 vs 5` sample (retaining the original 6 runs), outer share remained higher in `DM` under both frame (`85.12% vs 41.81%`) and bout (`88.25% vs 74.09%`) weighting, trajectory-balanced `Δ` decreased by `−1.37 MV/cm` (`+0.32 → −1.05 MV/cm`; negative in `40/40` balanced `3-vs-3` subsets [`−2.35 to −0.70 MV/cm`], `20/20` `3-vs-4` LOO subsets, and `59/60` defined `17 × 4` cutoff×gap settings [`DM md4` has `0` hits at `R = 4.20, 4.25 Å`]), and pooled `Δ` changed from `+2.35 → −1.22 MV/cm` (`+ → −` in `16/40` `3-vs-3` subsets, `− → +` in `1/40`, same sign in `23/40`). Full tables are rendered in `DynEnzyScreen_ACSCatalysis_SI.docx` Table S4C Parts 8–11.
+#### Part 6. Outer-shell orientation
+
+For the rotational reference, we fixed the CO₂ carbon and used a 2.40 Å heavy-atom exclusion distance. The outer shell spans 4.15 < d ≤ 4.50 Å. Part 10 reports the effect of the angular grid.
+
+#### Part 7. Encounter weights and shell means
+
+At a gap of 0.5 ns, the final encounter in V70A run 3 contributed 120 aligned frames. Pooling runs gives this encounter 45.6% of the frame weight and 5.9% of the encounter weight. With equal run weights, the corresponding fractions are 25.2% and 11.1%.
+
+After omitting this encounter, switching from frame to encounter weighting changes the V70A minus DM field contrast from +0.053 to −1.558 MV/cm with equal run weights and from −1.023 to −2.919 MV/cm with pooling. In a separate check, removing all single-hit encounters leaves 9 V70A and 46 DM encounters. The contrasts then change from +2.476 to +0.607 MV/cm with equal run weights and from +3.912 to +1.080 MV/cm with pooling.
+
+At the 4.15 Å split, giving every aligned frame the inverse of its run's hit count before conditioning on shell gives inner fractions of 0.6100 in V70A and 0.1049 in DM. The inner and outer mean fields are +1.467 and −2.878 MV/cm in V70A and −1.282 and −1.462 MV/cm in DM. The composition term (+1.143) and the within-shell term (+0.073) sum to +1.216 MV/cm. These values describe this particular split. Distance alone does not specify substrate orientation or protein geometry.
+
+Averaging each run's shell mean with equal weight gives a different comparison. The inner and outer means are +1.000 and −2.258 MV/cm in V70A and −1.549 and −1.452 MV/cm in DM. This changes the outer-shell contrast from −1.416 to −0.805 MV/cm.
+
+#### Part 8. Effect of weighting on the protein field and sensitivity to trajectory omission
+
+After pooling trajectories, the frame mean minus the encounter mean is Cov(h, e)/mean(h), where h is the number of aligned frames and e is the mean field in a qualifying encounter. The covariance uses the number of qualifying encounters as the divisor. The differences are +3.046 MV/cm for V70A (17 encounters, mean h = 15.47) and −1.896 MV/cm for DM (117 encounters, mean h = 2.16). The pooled V70A minus DM contrast changes from +2.473 to −2.468 MV/cm. Weighting encounters by their numbers of proximal frames or by their complete spans gives +1.563 and +1.349 MV/cm, respectively.
+
+At 4.50 Å and a 0.5 ns gap, omitting one run of each variant yields nine overlapping comparisons. Equal encounter weights within runs lower the trajectory-balanced contrast in all nine (change −2.76 to −1.80 MV/cm). Five contrasts end below zero and one changes sign. With pooling, eight decrease, six end below zero and three change sign. The comparisons reuse the same six trajectories.
+
+The cutoff scan covers 17 upper distances from 4.20 to 5.00 Å in 0.05 Å steps and gaps of 0.1, 0.2, 0.5 and 1.0 ns. With all six trajectories, encounter weighting lowers the trajectory-balanced contrast in 68 of 68 settings and reverses its sign in 44. The pooled contrast changes sign in 59 settings. For the overlapping omission sets, the trajectory-balanced contrast decreases in 600 of 612 comparisons. Omitting V70A run 1 and DM run 3 at 5.00 Å and 1.0 ns is one exception (+2.36 to +3.04 MV/cm).
+
+Removing encounters that touch either end of the trajectory at a 0.5 ns gap removes four V70A encounters (198 of 263 hits) and none for DM. The trajectory-balanced contrast then falls from −1.02 to −2.43 MV/cm and the pooled contrast from −1.28 to −3.01 MV/cm. With a 1.0 ns gap this exclusion leaves V70A run 3 without an eligible encounter.
+
+#### Part 9. Completed mutant trajectories by sampling scheme
+
+The historical campaign contains 16 complete 200 ns trajectories. Nine are the retained Group B mutant runs, including the two DM runs also present in Group A. The other seven are supplementary. The unmonitored column contains four distinct 200 ns trajectories from Group A. The shorter Group A runs are excluded from this comparison.
+
+| Variant | Historical hits / frames | Historical outer / hits | Unmonitored hits / frames | Combined hits / frames |
+|---|---:|---:|---:|---:|
+| V70A | 342/8,000 (4.28%) | 143/342 (41.81%) | 0/4,000 (0.00%) | 342/12,000 (2.85%) |
+| DM | 369/12,000 (3.08%) | 311/369 (84.28%) | — | 369/12,000 (3.08%) |
+| H195Q | 174/12,000 (1.45%) | 134/174 (77.01%) | 29/4,000 (0.73%) | 203/16,000 (1.27%) |
+
+A dash indicates that the supplementary unmonitored set contains no such variant. The combined column is a descriptive sensitivity check. The two sampling schemes differ in monitoring and retention. Adding two zero-hit V70A runs lowers its overall occupancy below that of DM while leaving the outer-shell share among aligned frames unchanged. For H195Q, the additional unmonitored runs contribute 29 hits.
+
+Archived traces and 16-character coordinate hash prefixes link each selected mutant run to one of the first three eligible runs per variant when sorted by source modification time. File timestamps cannot establish when selection occurred. The DM run md3/attempt_002 exceeded 9 Å and accounts for six hits, two in the outer shell. The other five DM runs yield 363/10,000 aligned frames, with 309/363 (85.12%) in the outer shell.
+
+#### Part 10. Rotational reference
+
+Changing the rotation grid from 576 to 2,304 orientations changes the outer-shell pass fraction by at most 0.32 percentage points at a 2.40 Å exclusion distance. With 2,000 Haar-distributed rotations the maximum difference is 1.39 percentage points. All tested frames remain eligible at 2.20, 2.40 and 2.60 Å.
+
+#### Part 11. Trajectories retained in the cavity
+
+The three additional qualifying runs (one V70A and two DM) alone give a trajectory-balanced field contrast of −1.87 MV/cm by frame and −0.77 MV/cm by encounter. The pooled contrasts are +1.55 and +1.13 MV/cm. The outer fraction in these runs is higher in DM by frame (77.27% vs 64.56%) but lower by encounter (81.19% vs 87.48%). The long V70A contact spanning frames 242–1,359 contributes 42 of 79 hits.
+
+In the expanded four-V70A, five-DM sample the trajectory-balanced contrast falls from +0.32 to −1.05 MV/cm and the pooled contrast from +2.35 to −1.22 MV/cm. Among 40 overlapping three-per-variant subsets, encounter weighting within each run lowers the contrast in 40, gives a negative final contrast in 29 and changes the sign in nine. With pooling, 16 subsets switch from positive to negative and one from negative to positive. These are sensitivity checks on shared data. The trajectory-balanced contrast decreases in 59 of 60 defined cutoff–gap combinations. Eight other combinations are undefined because DM md4 has no aligned frames at 4.20 or 4.25 Å.
 
 ---
 
@@ -345,6 +401,12 @@
 | `AOX1_ETH_tail_md1` | ETH_tail (ethyl-in control, no alkyne) | `SO→CET (mid)` | 1785/1800 | 2.55 / 2.64 | +0.51 vs -0.76 | +3.60 [+3.74] vs +2.13 [+1.91] | +6.22 [+6.03] vs +4.58 [+4.35] | +1.41 / +0.48 |
 
 > Note: `Win Mid` and `Win CET` report `Median [Mean]` over identical tail-in guard-clean window frames; `FES1339` and `FES1340` report arithmetic mean contributions over close frames (`d ≤ 5 Å`; on the exact `442, 2, 25` window frames, `FES1339` contributes `+1.40, +1.29, +1.70 MV/cm` at the midpoint). With cofactors included (`+Cof`), `ERL_tail − ETH_tail` medians shift from `+0.0377 MV/cm` at the midpoint (`+3.63 vs +3.60`) to `−1.0770 MV/cm` at `CET` (`+5.15 vs +6.22`), whereas the `ERL_tail − ETH_tail` differences in arithmetic means are negative at both probes (`−0.1578 MV/cm` at the midpoint and `−0.8996 MV/cm` at `CET`, while the individual ligand means are all positive: `+3.58 vs +3.74` and `+5.13 vs +6.03 MV/cm`).
+
+Across the 442 aligned ERL frames with cofactors included, the interquartile widths are 2.20 MV/cm at the midpoint and 1.83 MV/cm at CET.
+
+Across the 25 aligned ETH frames with cofactors included, the interquartile widths are 4.51 MV/cm at the midpoint and 3.21 MV/cm at CET.
+
+Each ligand has one tail-in trajectory. These widths describe variation among frames within a trajectory.
 
 ---
 
@@ -396,3 +458,154 @@
 | `ThermoPETase_solv.prmtop` | Cluster topology (archived digest only) | 40,200 atoms | `2a1b3df3b8de80a5c73befb0885670a6940de7ea8a141502661fab93a76b9677` |
 | `DuraPETase_solv.prmtop` | Cluster topology (archived digest only) | 39,784 atoms | `8311a28e4b842427beab1f94e2faff5f58fc6c7725ca6552d0e086668433795b` |
 | `FAST_PETase_solv.prmtop` | Cluster topology (archived digest only) | 40,213 atoms | `a0a4f51cebbe1393ecd29f6646fa9d25ae3116df277c8cc96660db2ff47094dd` |
+
+### Table S7A. PLA2G15 contacts with at least one aligned frame at four gap thresholds.
+
+| Lipid and run | Gap (ns) | Hits | Contacts | Largest | Share | Hits per contact in time order |
+| --- | --- | --- | --- | --- | --- | --- |
+| DPG 1 | 0.1 | 404 | 7 | 217 | 53.71% | 51, 58, 33, 217, 36, 8, 1 |
+| DPG 1 | 0.2 | 404 | 2 | 403 | 99.75% | 403, 1 |
+| DPG 1 | 0.5 | 404 | 2 | 403 | 99.75% | 403, 1 |
+| DPG 1 | 1.0 | 404 | 1 | 404 | 100.00% | 404 |
+| R22 1 | 0.1 | 131 | 12 | 84 | 64.12% | 84, 2, 1, 7, 3, 1, 2, 20, 3, 4, 1, 3 |
+| R22 1 | 0.2 | 131 | 6 | 94 | 71.76% | 94, 4, 25, 4, 1, 3 |
+| R22 1 | 0.5 | 131 | 6 | 94 | 71.76% | 94, 4, 25, 4, 1, 3 |
+| R22 1 | 1.0 | 131 | 6 | 94 | 71.76% | 94, 4, 25, 4, 1, 3 |
+| B23 1 | 0.1 | 103 | 12 | 45 | 43.69% | 11, 2, 17, 5, 3, 1, 1, 10, 5, 45, 1, 2 |
+| B23 1 | 0.2 | 103 | 1 | 103 | 100.00% | 103 |
+| B23 1 | 0.5 | 103 | 1 | 103 | 100.00% | 103 |
+| B23 1 | 1.0 | 103 | 1 | 103 | 100.00% | 103 |
+| B23 2 | 0.1 | 0 | 0 | — | — | — |
+| B23 2 | 0.2 | 0 | 0 | — | — | — |
+| B23 2 | 0.5 | 0 | 0 | — | — | — |
+| B23 2 | 1.0 | 0 | 0 | — | — | — |
+
+A contact ends when Ser165 Oγ and the ester carbonyl carbon are more than 3.50 Å apart for 1, 2, 5 or 10 consecutive observations at 0.1 ns spacing. Only frames within 3.50 Å and 90–120° count as hits. Share is the fraction of hits in the largest contact. A zero-hit run has no conditional share. The first and last contacts are included. Contacts need not be independent binding events.
+
+### Table S7B. IsPETase structures meeting the attack criterion during minimization.
+
+| Lower angle limit | Initial | After Min1 | After Min2 |
+| --- | --- | --- | --- |
+| 85° | 4/4 | 4/4 | 0/4 |
+| 90° | 3/4 | 0/4 | 0/4 |
+| 95° | 0/4 | 0/4 | 0/4 |
+
+The upper limit was 120° and the distance cutoff was 3.50 Å throughout. Each entry counts structures among the four variants in Table S1C. The lower limit affects the initial count, but all angles were below 74° after Min2.
+
+### Table S8A. Dependence of the protein field decomposition on the shell boundary for three runs per variant.
+
+| Split (Å) | V hits in / out | DM hits in / out | V runs in / out | DM runs in / out | C (MV/cm) | W (MV/cm) | C / Δ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3.80 | 64 / 199 | 3 / 250 | 3 / 3 | 2 / 3 | +0.589 | +0.626 | 48.5% |
+| 3.85 | 77 / 186 | 5 / 248 | 3 / 3 | 2 / 3 | +0.810 | +0.405 | 66.7% |
+| 3.90 | 88 / 175 | 5 / 248 | 3 / 3 | 2 / 3 | +0.861 | +0.355 | 70.8% |
+| 3.95 | 100 / 163 | 7 / 246 | 3 / 3 | 2 / 3 | +0.761 | +0.454 | 62.6% |
+| 4.00 | 117 / 146 | 9 / 244 | 3 / 3 | 2 / 3 | +1.099 | +0.117 | 90.4% |
+| 4.05 | 133 / 130 | 12 / 241 | 3 / 3 | 2 / 3 | +1.162 | +0.053 | 95.6% |
+| 4.10 | 155 / 108 | 23 / 230 | 3 / 3 | 3 / 3 | +1.033 | +0.183 | 85.0% |
+| 4.15 | 171 / 92 | 29 / 224 | 3 / 3 | 3 / 3 | +1.143 | +0.073 | 94.0% |
+| 4.20 | 188 / 75 | 50 / 203 | 3 / 3 | 3 / 3 | +1.082 | +0.134 | 89.0% |
+| 4.25 | 198 / 65 | 70 / 183 | 3 / 3 | 3 / 3 | +0.760 | +0.455 | 62.5% |
+| 4.30 | 209 / 54 | 95 / 158 | 3 / 3 | 3 / 3 | +0.621 | +0.595 | 51.1% |
+| 4.35 | 222 / 41 | 126 / 127 | 3 / 3 | 3 / 3 | +0.389 | +0.826 | 32.0% |
+| 4.40 | 238 / 25 | 167 / 86 | 3 / 3 | 3 / 3 | +0.183 | +1.032 | 15.1% |
+| 4.45 | 256 / 7 | 200 / 53 | 3 / 2 | 3 / 3 | +0.105 | +1.110 | 8.6% |
+
+V denotes V70A and DM denotes V70A/H195Q. All hits satisfy the dual-oxygen criterion within 4.50 Å. Hits share each trajectory’s weight equally before the split. Inner includes the boundary. Runs count contributing trajectories. The sum of the composition term C and the within-shell term W is +1.2155 MV/cm for every split. Opposing terms can produce a negative ratio or a ratio above 100%. Sparse shells have limited support.
+
+### Table S8B. Dependence of the protein field decomposition on the shell boundary for four V70A and five DM runs.
+
+| Split (Å) | V hits in / out | DM hits in / out | V runs in / out | DM runs in / out | C (MV/cm) | W (MV/cm) | C / Δ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3.80 | 66 / 276 | 3 / 360 | 4 / 4 | 2 / 5 | +0.459 | −0.141 | 144.4% |
+| 3.85 | 80 / 262 | 6 / 357 | 4 / 4 | 3 / 5 | +0.520 | −0.202 | 163.7% |
+| 3.90 | 93 / 249 | 7 / 356 | 4 / 4 | 3 / 5 | +0.415 | −0.097 | 130.7% |
+| 3.95 | 109 / 233 | 10 / 353 | 4 / 4 | 3 / 5 | +0.384 | −0.067 | 121.1% |
+| 4.00 | 126 / 216 | 13 / 350 | 4 / 4 | 3 / 5 | +0.554 | −0.237 | 174.5% |
+| 4.05 | 145 / 197 | 20 / 343 | 4 / 4 | 3 / 5 | +0.500 | −0.183 | 157.6% |
+| 4.10 | 174 / 168 | 38 / 325 | 4 / 4 | 4 / 5 | +0.416 | −0.099 | 131.1% |
+| 4.15 | 199 / 143 | 54 / 309 | 4 / 4 | 4 / 5 | +0.290 | +0.027 | 91.4% |
+| 4.20 | 220 / 122 | 86 / 277 | 4 / 4 | 4 / 5 | +0.256 | +0.062 | 80.6% |
+| 4.25 | 233 / 109 | 115 / 248 | 4 / 4 | 4 / 5 | +0.062 | +0.255 | 19.6% |
+| 4.30 | 246 / 96 | 156 / 207 | 4 / 4 | 5 / 5 | −0.029 | +0.347 | −9.3% |
+| 4.35 | 270 / 72 | 199 / 164 | 4 / 4 | 5 / 5 | −0.015 | +0.333 | −4.8% |
+| 4.40 | 296 / 46 | 250 / 113 | 4 / 4 | 5 / 5 | +0.055 | +0.263 | 17.3% |
+| 4.45 | 326 / 16 | 295 / 68 | 4 / 3 | 5 / 5 | −0.018 | +0.336 | −5.7% |
+
+V denotes V70A and DM denotes V70A/H195Q. All hits satisfy the dual-oxygen criterion within 4.50 Å. Hits share each trajectory’s weight equally before the split. Inner includes the boundary. Runs count contributing trajectories. The sum of the composition term C and the within-shell term W is +0.3175 MV/cm for every split. Opposing terms can produce a negative ratio or a ratio above 100%. Sparse shells have limited support.
+
+### Table S8C. Influence of the final contact in V70A run 3 on field contrasts at a 0.5 ns gap.
+
+| Selected runs | Equal runs, frames | Equal runs, contacts | Pooled frames | Pooled contacts |
+| --- | --- | --- | --- | --- |
+| All hits | +1.216 | −1.039 | +2.473 | −2.468 |
+| Last contact omitted | +0.053 | −1.558 | −1.023 | −2.919 |
+
+Entries are V70A minus DM in MV/cm. This contact supplied 120 of 159 hits and one of three qualifying contacts in run 3. Its weight changed from 25.2% to 11.1% across three equally weighted runs, compared with 45.6% to 5.9% after pooling. The omission is an influence check.
+
+### Table S9A. Fixed-budget selection against the aligned-frame field distribution of a held-out trajectory.
+
+| Cohort | k | Variant | Random | Run | Shell | Contact | Gain | MC SE | Improved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Selected | 6 | V70A | 6.606 | 5.849 | 5.795 | 5.993 | −0.198 | 0.023 | 1/3 |
+| Selected | 6 | DM | 6.355 | 6.203 | 5.828 | 5.919 | −0.091 | 0.030 | 1/3 |
+| Selected | 6 | Both | 6.481 | 6.026 | 5.812 | 5.956 | −0.145 | 0.019 | 2/6 |
+| Selected | 12 | V70A | 6.502 | 5.764 | 5.716 | 5.999 | −0.283 | 0.013 | 1/3 |
+| Selected | 12 | DM | 6.284 | 6.104 | 5.749 | 5.819 | −0.070 | 0.019 | 1/3 |
+| Selected | 12 | Both | 6.393 | 5.934 | 5.733 | 5.909 | −0.176 | 0.011 | 2/6 |
+| Expanded | 6 | V70A | 5.065 | 4.772 | 4.664 | 4.584 | +0.080 | 0.024 | 2/4 |
+| Expanded | 6 | DM | 5.107 | 5.307 | 5.166 | 5.234 | −0.067 | 0.023 | 2/5 |
+| Expanded | 6 | Both | 5.086 | 5.040 | 4.915 | 4.909 | +0.006 | 0.017 | 4/9 |
+| Expanded | 12 | V70A | 4.931 | 4.627 | 4.552 | 4.407 | +0.145 | 0.015 | 2/4 |
+| Expanded | 12 | DM | 4.974 | 5.193 | 5.072 | 5.143 | −0.071 | 0.015 | 2/5 |
+| Expanded | 12 | Both | 4.953 | 4.910 | 4.812 | 4.775 | +0.037 | 0.011 | 4/9 |
+
+The four error columns give mean 1-Wasserstein distances (MV/cm). Smaller values indicate closer agreement. Run balances trajectories. Shell also balances inner and outer hits within runs. Contact cycles through distinct contacts within the same run and shell quotas. Gain is Shell minus Contact. Positive values favor Contact. MC SE describes only the Monte Carlo error of this paired difference. Improved counts held-out runs with a lower mean error under Contact. Both gives the two variants equal weight.
+
+### Table S9B. Mean number of distinct contacts represented in a sample of k structures.
+
+| Cohort | k | Random | Run | Shell | Contact |
+| --- | --- | --- | --- | --- | --- |
+| Selected | 6 | 4.455 | 4.934 | 5.119 | 5.653 |
+| Selected | 12 | 7.688 | 8.497 | 8.802 | 10.116 |
+| Expanded | 6 | 4.810 | 5.384 | 5.547 | 5.788 |
+| Expanded | 12 | 8.367 | 9.346 | 9.524 | 11.158 |
+
+A contact contributing hits in both shells is counted once. Each draw takes the first k unique frames of a randomized selection order that does not use the fields. The two budgets share the same initial six frames. No QM/MM energy was evaluated.
+
+### Table S9C. Errors by held-out trajectory for the four fixed-budget sampling rules.
+
+| Cohort | Held out | k | Pool n | Test n | Random | Run | Shell | Contact | Gain |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Selected | V70A 1 | 6 | 251 | 12 | 3.514 | 4.048 | 4.334 | 5.443 | −1.109 |
+| Selected | V70A 1 | 12 | 251 | 12 | 3.191 | 3.975 | 4.264 | 5.436 | −1.173 |
+| Selected | V70A 2 | 6 | 171 | 92 | 8.571 | 8.416 | 7.840 | 6.285 | +1.555 |
+| Selected | V70A 2 | 12 | 171 | 92 | 8.599 | 8.396 | 7.833 | 6.659 | +1.174 |
+| Selected | V70A 3 | 6 | 104 | 159 | 7.733 | 5.084 | 5.212 | 6.252 | −1.040 |
+| Selected | V70A 3 | 12 | 104 | 159 | 7.715 | 4.919 | 5.053 | 5.902 | −0.849 |
+| Selected | DM 1 | 6 | 213 | 40 | 2.997 | 3.847 | 3.562 | 3.607 | −0.045 |
+| Selected | DM 1 | 12 | 213 | 40 | 2.727 | 3.610 | 3.336 | 3.396 | −0.060 |
+| Selected | DM 2 | 6 | 101 | 152 | 6.766 | 6.036 | 5.457 | 5.712 | −0.256 |
+| Selected | DM 2 | 12 | 101 | 152 | 6.775 | 5.989 | 5.445 | 5.673 | −0.228 |
+| Selected | DM 3 | 6 | 192 | 61 | 9.301 | 8.727 | 8.465 | 8.439 | +0.027 |
+| Selected | DM 3 | 12 | 192 | 61 | 9.349 | 8.714 | 8.467 | 8.389 | +0.078 |
+| Expanded | V70A 1 | 6 | 330 | 12 | 3.653 | 4.330 | 4.602 | 5.016 | −0.415 |
+| Expanded | V70A 1 | 12 | 330 | 12 | 3.454 | 4.239 | 4.537 | 4.962 | −0.425 |
+| Expanded | V70A 2 | 6 | 250 | 92 | 6.991 | 6.795 | 6.300 | 5.647 | +0.653 |
+| Expanded | V70A 2 | 12 | 250 | 92 | 6.946 | 6.767 | 6.264 | 5.636 | +0.628 |
+| Expanded | V70A 3 | 6 | 183 | 159 | 6.649 | 5.158 | 5.301 | 5.693 | −0.392 |
+| Expanded | V70A 3 | 12 | 183 | 159 | 6.645 | 4.962 | 5.208 | 5.595 | −0.387 |
+| Expanded | V70A 4 | 6 | 263 | 79 | 2.969 | 2.804 | 2.455 | 1.981 | +0.473 |
+| Expanded | V70A 4 | 12 | 263 | 79 | 2.681 | 2.542 | 2.197 | 1.433 | +0.764 |
+| Expanded | DM 1 | 6 | 323 | 40 | 2.553 | 3.549 | 3.394 | 3.516 | −0.122 |
+| Expanded | DM 1 | 12 | 323 | 40 | 2.223 | 3.227 | 3.121 | 3.279 | −0.158 |
+| Expanded | DM 2 | 6 | 211 | 152 | 4.116 | 5.408 | 5.151 | 5.338 | −0.187 |
+| Expanded | DM 2 | 12 | 211 | 152 | 4.047 | 5.390 | 5.110 | 5.319 | −0.209 |
+| Expanded | DM 3 | 6 | 302 | 61 | 8.960 | 6.950 | 6.751 | 6.672 | +0.080 |
+| Expanded | DM 3 | 12 | 302 | 61 | 8.988 | 6.870 | 6.722 | 6.635 | +0.087 |
+| Expanded | DM 4 | 6 | 354 | 9 | 6.807 | 5.831 | 5.909 | 5.830 | +0.079 |
+| Expanded | DM 4 | 12 | 354 | 9 | 6.750 | 5.784 | 5.825 | 5.751 | +0.074 |
+| Expanded | DM 6 | 6 | 262 | 101 | 3.101 | 4.799 | 4.626 | 4.813 | −0.187 |
+| Expanded | DM 6 | 12 | 262 | 101 | 2.860 | 4.696 | 4.580 | 4.728 | −0.148 |
+
+A pool contains only other trajectories of the same variant. Test n counts aligned frames in the held-out run. Estimates are means over 1,000 paired draws per held-out run. Runs 4 and 6 denote the additional trajectories in Table S4C, Part 9. Cohorts overlap. Errors and gains are in MV/cm.

@@ -129,7 +129,7 @@ def verify_numbers(folder):
         check((int(mid[k]["hits"]),int(mid[k]["bouts"]))==(n,m),"Hit and encounter totals")
     check(len(table("shell_decomposition"))==12 and len(table("radial_splits"))==126,"Missing shells")
     stats["default_columns"]=["frame","bout","pooled_frame","pooled_bout"]
-    say("[PASS] Table 1, Table 3, 40 subsets, 68 settings, 612 omissions, boundaries, PLA2G15")
+    say("[PASS] Table 1, 40 subsets, 68 settings, 612 omissions, boundaries, PLA2G15")
     return stats
 
 
@@ -168,7 +168,35 @@ def science(work, result):
     # Keep the archived bytes (including CRLF) for the S6 digests printed by the SI builder.
     ref.write_bytes(old_bytes)
     previous=read(work/SI)
-    call(work,"build_si_tables.py")
+    out=result/"diagnostics"
+    call(work,"build_si_tables.py","--diagnostics",out)
+    checks={}
+    for name,n in [("pla_encounters",16),("shell_scan",28),("final_contact",2),
+                   ("pet_angle",9),("budget_folds",30),("budget_summary",16)]:
+        with (out/(name+".csv")).open(encoding="utf-8") as stream:
+            checks[name]=list(csv.DictReader(stream))
+        check(len(checks[name])==n, f"Unexpected number of rows in {name}")
+    pla={r["run"]:[int(r[k]) for k in ("hits","bouts","largest")]
+         for r in checks["pla_encounters"] if float(r["gap_ns"])==0.5}
+    check(pla=={"DPG_md1":[404,2,403],"R22_md1":[131,6,94],"B23_md1":[103,1,103],
+               "B23_md2":[0,0,0]}, "PLA2G15 contacts")
+    report["pla_hits_contacts_largest"]=pla
+    report["fixed_budget"]={}
+    for r in checks["budget_summary"]:
+        if r["scope"]!="equal_variants":
+            continue
+        key=r["cohort"]+"_"+r["budget"]
+        vals=[float(r["w1_"+k]) for k in ("frames","runs","shells","bouts")]
+        refvals={"selected_6":[6.480514,6.026142,5.811709,5.956265],
+                 "selected_12":[6.392681,5.934047,5.732803,5.909124],
+                 "expanded_6":[5.086316,5.039561,4.915288,4.908942],
+                 "expanded_12":[4.952561,4.910386,4.811666,4.774612]}[key]
+        check(all(abs(a-b)<=1.1e-6 for a,b in zip(vals,refvals)),key)
+        check(int(r["lower_w1_than_shells"])==(2 if key.startswith("selected") else 4), key)
+        check(float(r["mean_bouts_bouts"])>float(r["mean_bouts_shells"]),key)
+        report["fixed_budget"][key]=vals
+    check(len(report["fixed_budget"])==4,"Missing fixed-budget results")
+    say("[PASS] Tables S7-S9 and Table 3, including all 30 held-out run / budget pairs")
     check(read(work/SI)==previous,"The regenerated SI table text differs from the reference.")
     shutil.copyfile(work/SI,result/SI.name)
     say("[PASS] Rebuilt orientation CSVs, ablation summary and SI tables match archived values")
@@ -180,8 +208,9 @@ def images(work,result,exact):
     for script in ("scripts/rebuild_figure1.py","scripts/rebuild_fig25.py",
                    "scripts/build_nature_figures_suite.py","plot_acs_toc_graphic.py"):
         call(work,script)
+    call(work,"scripts/plot_shell_scan.py",result/"diagnostics/shell_scan.csv",FIG/"figS2_nature.png")
     compare=json.loads(read(ROOT/"provenance/render_references.json"))
-    check(len(compare)==9,"Incomplete rendering reference list")
+    check(len(compare)==10,"Incomplete rendering reference list")
     status={}
     for key,sha in compare.items():
         f=work/key
@@ -215,7 +244,7 @@ def documents(work,result,author,strict,exact):
     for i,name in enumerate(DOCS):
         path=work/SUB/name
         expected=[work/FIG/f for f in PICTURES[:6]]+[work/SUB/(TOC+".png")] if i==0 else (
-            [work/FIG/PICTURES[-1]] if i==1 else [])
+            [work/FIG/PICTURES[-1],work/FIG/"figS2_nature.png"] if i==1 else [])
         with zipfile.ZipFile(path) as z:
             check(z.testzip() is None, name+" ZIP integrity")
             media=[z.read(k) for k in sorted(z.namelist()) if k.startswith("word/media/")]

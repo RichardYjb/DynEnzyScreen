@@ -223,7 +223,8 @@ def make_fig4_nature(systems: dict, aud_aox: dict, aud_v23: dict) -> None:
 
     ax2 = fig.add_subplot(gs[0, 1])
     tails = ["AOX1_ERL_tail_md1", "AOX1_E2M_tail_md1", "AOX1_ETH_tail_md1"]
-    t_lbl = ["ERL_t\n($n$ = 442)", "E2M_t\n($n$ = 2†)", "ETH_t*\n($n$ = 25)"]
+    t_lbl = [f"{name}\n($n$ = {aud_aox[sid]['nac_count']})"
+             for name, sid in zip(("ERL", "E2M", "ETH*"), tails)]
     xt = np.arange(len(tails)); w = 0.19
 
     mid_p = [aud_aox[s]["axes"]["alkyne_SO_to_CET"]["protein_only_nac_eps4"]["median"] for s in tails]
@@ -232,28 +233,37 @@ def make_fig4_nature(systems: dict, aud_aox: dict, aud_v23: dict) -> None:
     cet_c = [aud_aox[s]["axes"]["alkyne_probe_CET"]["with_cofactors_nac_eps4"]["median"] for s in tails]
 
     for xi in (0, 2):
-        ax2.bar(xi - 1.5 * w, mid_p[xi], w, color=INK_PALE_SAND, edgecolor=BLACK, lw=0.50, label="Midpoint (prot)" if xi == 0 else None)
-        ax2.bar(xi - 0.5 * w, mid_c[xi], w, color=INK_VERMILION, edgecolor=BLACK, lw=0.50, label="Midpoint (+cof)" if xi == 0 else None)
+        ax2.bar(xi - 1.5 * w, mid_c[xi], w, color=INK_VERMILION, edgecolor=BLACK, lw=0.50, label="Midpoint (+cof)" if xi == 0 else None)
+        ax2.bar(xi - 0.5 * w, mid_p[xi], w, color=INK_PALE_SAND, edgecolor=BLACK, lw=0.50, label="Midpoint (prot)" if xi == 0 else None)
         ax2.bar(xi + 0.5 * w, cet_p[xi], w, color=INK_SKY,       edgecolor=BLACK, lw=0.50, label="CET (prot)" if xi == 0 else None)
         ax2.bar(xi + 1.5 * w, cet_c[xi], w, color=INK_NAVY,      edgecolor=BLACK, lw=0.50, hatch="//", label="CET (+cof)" if xi == 0 else None)
-        ax2.text(xi - 0.55 * w, mid_c[xi] + 0.22, f"{mid_c[xi]:.2f}", ha="center", va="bottom", fontsize=8.0, color=BLACK)
-        ax2.text(xi + 1.55 * w, cet_c[xi] + 0.22, f"{cet_c[xi]:.2f}", ha="center", va="bottom", fontsize=8.0, color=BLACK)
+        # The archived IQR is Q3 minus Q1. Display its width directly, since
+        # the two quartiles cannot be inferred from a median and an IQR.
+        for offset, axis in [(-1.5, "alkyne_SO_to_CET"), (1.5, "alkyne_probe_CET")]:
+            sample = aud_aox[tails[xi]]["axes"][axis]["with_cofactors_nac_eps4"]
+            assert sample["n"] == aud_aox[tails[xi]]["nac_count"]
+            label = f"{sample['median']:.2f}\n({sample['iqr']:.2f})"
+            ax2.text(xi + offset*w, sample["median"] + 0.17, label,
+                     ha="center", va="bottom", fontsize=8.0, linespacing=1.05, color=BLACK)
 
     e2m_recs = aud_v23["aox1_tail_details"]["AOX1_E2M_tail_md1"]["per_hit_records"]
     for x_pt, pts, col_pt in [
-        (1 - 1.5 * w, [r["mid_prot_only"] for r in e2m_recs], INK_PALE_SAND),
-        (1 - 0.5 * w, [r["mid_with_cof"] for r in e2m_recs], INK_VERMILION),
+        (1 - 1.5 * w, [r["mid_with_cof"] for r in e2m_recs], INK_VERMILION),
+        (1 - 0.5 * w, [r["mid_prot_only"] for r in e2m_recs], INK_PALE_SAND),
         (1 + 0.5 * w, [r["cet_prot_only"] for r in e2m_recs], INK_SKY),
         (1 + 1.5 * w, [r["cet_with_cof"] for r in e2m_recs], INK_NAVY),
     ]:
-        ax2.plot([x_pt, x_pt], pts, color=CHARCOAL, lw=1.0, zorder=4)
-        ax2.scatter([x_pt, x_pt], pts, s=26, color=col_pt, edgecolor=BLACK, lw=0.65, zorder=5)
-    ax2.text(1 + 0.8 * w, 7.25, "$n$ = 2†", ha="center", va="bottom", fontsize=8.1, color=BLACK)
+        # Offset near-identical observations horizontally so both are visible.
+        dx = 0.057 if abs(pts[1] - pts[0]) < 0.25 else 0
+        coords = [x_pt - dx, x_pt + dx]
+        ax2.plot(coords, pts, color=CHARCOAL, lw=0.85, zorder=4)
+        ax2.scatter(coords, pts, s=23, color=col_pt, edgecolor=BLACK, lw=0.65, zorder=5)
 
     ax2.axhline(0, color=BLACK, lw=0.65)
+    ax2.set_xlim(-0.60, 2.60)
     ax2.set_xticks(xt); ax2.set_xticklabels(t_lbl, fontsize=8.1)
-    ax2.set_ylim(-0.6, 9.6); ax2.set_ylabel("Window median $E_\\parallel$ (MV/cm)")
-    tag_panel(ax2, "b", "Dual-probe field medians", x_let=-0.15)
+    ax2.set_ylim(-0.6, 9.6); ax2.set_ylabel("Median $E_\\parallel$ (IQR), MV/cm")
+    tag_panel(ax2, "b", "Tail-in field medians", x_let=-0.15)
     ax2.legend(frameon=False, fontsize=7.9, loc="upper left", ncol=2, columnspacing=0.5, handletextpad=0.25)
 
     ax3 = fig.add_subplot(gs[0, 2])

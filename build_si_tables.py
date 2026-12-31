@@ -1,19 +1,9 @@
 #!/usr/bin/env python3
-"""
-Auto-compile Supporting Information Tables (S1A-S6) and SHA-256 Provenance Manifest (v4)
-========================================================================================
-Second-round review compliant (strict sequential S1A -> S1B -> S2A -> S2B -> S2C -> S3 -> S4 -> S5 -> S6):
-  - Table S1A: Internal 17-run master summary with actual T_MD (310 K / 300 K) and environment labels
-  - Table S1B: IsPETase boundary stress test (310.15 K; separate <=5 A vs <=3.5 A angles; clean Unicode)
-  - Table S2A: Single-frame MD baselines (Precision SD 0.46) vs retrospective NAC-only threshold sweep
-  - Table S2B: Updated label basis (neutral PLA2G15 sn-1/sn-2/sn-3'; AOX1 ETH = 4H-erlotinib ethyl control)
-  - Table S2C: PLA2G15 angle-window sensitivity (85/90/95 deg) & Q1-Q4 temporal blocks
-  - Table S3 : Water-shell v3 (unified dual-O 3U7Q, solute + protein-only + bound-non-NAC + dissociated +
-               100% direct untruncated NAC full-water audit; ZERO hardcoded strings)
-  - Table S4 : Nitrogenase 3U7Q distance-only vs dual-O symmetry, strictly protein-only vs solute,
-               halves/quarters convergence, pos192 + rest additive breakdown, and N_eff
-  - Table S5 : Human AOX1 protein-only vs +FES/FAD sensitivity at 300 K and 310.15 K
-  - Table S6 : SHA-256 Provenance Manifest for locally verified configuration, receipt, audit & code files
+"""Generate quantitative SI tables from the archived arrays and audit records.
+
+The historical S6 files remain unchanged, including the early classification
+output. Tables S2A and S2B instead separate simulated geometry from assay
+context. A threshold here describes a trajectory, never a catalytic phenotype.
 """
 from __future__ import annotations
 
@@ -53,30 +43,125 @@ FAMILY_TEMP_ENV = {
     "3U7Q_Nitrogenase": ("300.0 K", "Solute (excl. FeMo-co)"),
 }
 
-LABEL_BASIS = {
-    "PLA2G15_DPG_md1":   ("High-occ. ref", "Exp. active ref: DOPG primary sn-1 ester (fast glycerophospholipid [15,16])"),
-    "PLA2G15_R22_md1":   ("Lower-occ. (exploratory)", "Exp. isomer: R,R-2,2'-BMP secondary sn-2 ester (differs in stereochem & site)"),
-    "PLA2G15_B23_md1":   ("Lower-occ. (exploratory)", "Exp. active S,S-2,3'-BMP primary sn-3' ester (rep 1; exploratory vs DPG [16])"),
-    "PLA2G15_B23_md2":   ("Lower-occ. (exploratory)", "Exp. active S,S-2,3'-BMP primary sn-3' ester (rep 2; exploratory vs DPG [16])"),
-    "AOX1_ERL_md1":      ("Lower-occ. (control)", "Preset head-in C2 oxidation pose (no C2 geometry met the criterion in this trajectory; compound is active experimentally [18])"),
-    "AOX1_E2M_md1":      ("Lower-occ. (preset ctrl)", "Preset head-in geometry control (distance-only C2 approach; compound retains 0.21 min⁻¹ μM⁻¹ inactivation [18])"),
-    "AOX1_ETH_md1":      ("Lower-occ. (assay ctrl)", "Preset head-in 4H-erlotinib saturated ethyl control (no observable AOX1 inactivation under Ref. 18 assay conditions)"),
-    "AOX1_ERL_tail_md1": ("High-occ. ref", "Exp. active: alkyne-in erlotinib inactivator (0.43 min⁻¹ μM⁻¹ [18])"),
-    "AOX1_E2M_tail_md1": ("Lower-occ. (lower active)", "Exp. lower active: C2-Me alkyne analogue (0.21 min⁻¹ μM⁻¹, active inactivator [18])"),
-    "AOX1_ETH_tail_md1": ("Lower-occ. (assay ctrl)", "4H-erlotinib saturated ethyl tail control (no alkyne; no observable AOX1 inactivation under Ref. 18 conditions)"),
-    "3U7Q_E2_WT_md1":    ("Lower-occ. (exp. lower)", "Exp. lower (~10% formate e⁻ flux [19]); unfiltered rep 1"),
-    "3U7Q_E2_WT_md2":    ("Lower-occ. (exp. lower)", "Exp. lower (~10% formate e⁻ flux [19]); unfiltered rep 2"),
-    "3U7Q_E2_WT_md3":    ("Lower-occ. (exp. lower)", "Exp. lower (~10% formate e⁻ flux [19]); unfiltered rep 3"),
-    "3U7Q_E2_A67_md1":   ("High-occ. ref", "Exp. highest (~30% formate e⁻ flux [19]); archived unfiltered rep 1"),
-    "3U7Q_E2_Q192_md1":  ("Lower-occ. (exp. neg)", "Exp. impaired (~0% formate e⁻ flux [19]); archived unfiltered rep 1"),
-    "3U7Q_E2_DM_md1":    ("Lower-occ. (exp. mid)", "Exp. intermediate (~20% formate e⁻ flux [19]); unfiltered rep 1 (shared A∩B)"),
-    "3U7Q_E2_DM_md2":    ("Lower-occ. (exp. mid)", "Exp. intermediate (~20% formate e⁻ flux [19]); unfiltered rep 2 (shared A∩B)"),
-    "3U7Q_E2_A67_unfilt_md2": ("High-occ. (ext21 FN)", "Exp. highest (~30% flux [19]); new unmonitored rep 2 (first saved >9 Å at 0.3 ns; 0 hits)"),
-    "3U7Q_E2_A67_unfilt_md3": ("High-occ. (ext21 FN)", "Exp. highest (~30% flux [19]); new unmonitored rep 3 (frame 0 already >9 Å [0.0 ns]; 0 hits)"),
-    "3U7Q_E2_Q192_unfilt_md2": ("Lower-occ. (ext21 TN)", "Exp. impaired (~0% flux [19]); new unmonitored rep 2 (first saved >9 Å at 0.8 ns; 0 hits)"),
-    "3U7Q_E2_Q192_unfilt_md3": ("Lower-occ. (ext21 TN)", "Exp. impaired (~0% flux [19]); new unmonitored rep 3 (first saved >9 Å at 31.6 ns; 29 hits)"),
-}
+# Context from the cited studies is indexed by substrate or variant.
+# A simulated orientation or run does not constitute a separate assay.
+ASSAY_CONTEXT = [
+    ("PLA2G15", "DPG", "Primary sn-1 ester, one run", "DOPG substrate [15,16]"),
+    ("PLA2G15", "R22", "Secondary sn-2 ester, one run", "R,R-2,2'-BMP differs from B23 in stereochemistry and acyl position [16]"),
+    ("PLA2G15", "B23", "Primary sn-3' ester, two runs", "S,S-2,3'-BMP is hydrolyzed by PLA2G15 [16]"),
+    ("AOX1", "ERL", "Head-in and tail-in, one run each", "Erlotinib inactivation efficiency 0.43 min⁻¹ μM⁻¹ [18]"),
+    ("AOX1", "E2M", "Head-in and tail-in, one run each", "2-Methylerlotinib inactivation efficiency 0.21 min⁻¹ μM⁻¹ [18]"),
+    ("AOX1", "ETH", "Head-in and tail-in, one run each", "No detectable inactivation by 4H-erlotinib under the assay conditions [18]"),
+    ("Nitrogenase", "WT", "Three Group A runs shared with Group B", "About 10% of electron flux to formate [19]"),
+    ("Nitrogenase", "V70A", "One archived and two additional unmonitored Group A runs", "About 30% of electron flux to formate [19]"),
+    ("Nitrogenase", "H195Q", "One archived and two additional unmonitored Group A runs", "Little to no electron flux to formate [19]"),
+    ("Nitrogenase", "V70A/H195Q", "Two Group A runs shared with Group B", "About 20% of electron flux to formate [19]"),
+]
 
+
+def occupancy_rows(v11, nitrogenase, supplementary):
+    """Return the 17 runs in Fig. 5 followed by four unmonitored Group A runs."""
+    rows = []
+    for sid in list(v11["systems"]) + list(supplementary):
+        if sid in nitrogenase or sid in supplementary:
+            record = nitrogenase.get(sid) or supplementary[sid]
+            total = record["n_frames"]
+            count = record["symmetry_definitions"]["dual_sym_60_120"]["nac_count"]
+            run = (sid.removeprefix("3U7Q_E2_").replace("A67", "V70A")
+                   .replace("Q192", "H195Q").replace("_unfilt", " unmon.").replace("_md", " run "))
+        else:
+            record = v11["systems"][sid]["evaluation"]
+            total = record["n_frames"]
+            count = next(iter(record["nac_channels"].values()))["nac_count"]
+            if sid.startswith("AOX1"):
+                run = sid.split("_")[1] + (" tail-in" if "_tail_" in sid else " head-in")
+            else:
+                run = sid.removeprefix("PLA2G15_").replace("_md", " run ")
+        # Apply the cutoff to the exact count rather than to a rounded percent.
+        passed = ["Yes" if 100 * count >= threshold * total else "No"
+                  for threshold in (5, 10, 15, 20, 21)]
+        rows.append([run, f"{count:,}/{total:,}", f"{100*count/total:.2f}%", *passed])
+    if len(rows) != 21 or len({r[0] for r in rows}) != 21:
+        raise ValueError("Expected 21 distinct trajectory identifiers in S2A")
+    return rows
+
+
+def historical_cohort(inventory, extra):
+    """Keep unmonitored runs out of historical totals. Include them only in a named sensitivity check."""
+    result = []
+    for variant, key, prefix in [("V70A", "mutate_Ala", "3U7Q_E2_A67_"),
+                                 ("DM", "double_mutate", "3U7Q_E2_DM_"),
+                                 ("H195Q", "mutate_Gln", "3U7Q_E2_Q192_")]:
+        rows = inventory[key]["all_ge_2000_trajs"]
+        extra_runs = [r for name, r in extra.items() if name.startswith(prefix)]
+        historical_n = sum(r["frames"] for r in rows)
+        historical_hits = sum(r["n_dual60"] for r in rows)
+        historical_outer = sum(r["n_outer_4p15_4p50"] for r in rows)
+        extra_n = sum(r["n_frames"] for r in extra_runs)
+        extra_hits = sum(r["symmetry_definitions"]["dual_sym_60_120"]["nac_count"]
+                         for r in extra_runs)
+        def ratio(hits, n):
+            if not n:
+                return "—"
+            percent = (20000*hits + n) // (2*n)
+            return f"{hits:,}/{n:,} ({percent//100}.{percent%100:02d}%)"
+        result.append([variant, ratio(historical_hits, historical_n),
+                       ratio(historical_outer, historical_hits), ratio(extra_hits, extra_n),
+                       ratio(historical_hits + extra_hits, historical_n + extra_n)])
+    return result
+
+
+def episode_influence(bundle):
+    """Return the final V70A contact's weights and leave-contact-out field contrasts."""
+    import numpy as np
+    variants = {}
+    for variant in ("V70A", "DM"):
+        runs = []
+        for run in (1, 2, 3):
+            key = f"{variant}_data_md{run}_"
+            near = np.flatnonzero(bundle[key + "dist_A"] <= 4.50)
+            a, b = (bundle[key + "theta_" + atom + "_deg"] for atom in ("O", "O1"))
+            hits = (a >= 60) & (a <= 120) & (b >= 60) & (b <= 120)
+            fields = bundle[key + "E_prot_eps4"]
+            groups = np.split(near, np.flatnonzero(np.diff(near) > 5) + 1)
+            runs.append([fields[g[hits[g]]] for g in groups if hits[g].any()])
+        variants[variant] = runs
+
+    v, d = variants["V70A"], variants["DM"]
+    def sizes(group):
+        return [a.size for r in group for a in r]
+    def equal_runs(group, equal_bouts):
+        return np.mean([np.mean([a.mean() for a in run]) if equal_bouts else
+                        np.concatenate(run).mean() for run in group])
+    def contrasts(v_group, d_group):
+        def means(group):
+            return np.asarray([equal_runs(group, False), equal_runs(group, True),
+                               np.concatenate([e for r in group for e in r]).mean(),
+                               np.mean([e.mean() for r in group for e in r])])
+        return means(v_group) - means(d_group)
+
+    post = v[:-1] + [v[-1][:-1]]
+    removed = contrasts(post, d)
+    nonsingle = [[[e for e in r if e.size > 1] for r in group] for group in (v, d)]
+    no_single = contrasts(*nonsingle)
+    last = v[-1][-1].size
+    fed = [100*last/sum(sizes(v)), 100/len(sizes(v)),
+           100*last/(len(v)*sum(sizes([v[-1]]))), 100/(len(v)*len(v[-1]))]
+    surviving = [len(sizes(group)) for group in nonsingle]
+    def change(values, start):
+        left, right = values[start:start+2]
+        return f"{left:+.3f} to {right:+.3f} MV/cm".replace("-", "−")
+
+    return [
+        f"At a gap of 0.5 ns, the final encounter in V70A run 3 contributed {last} aligned frames. "
+        f"Pooling runs gives this encounter {fed[0]:.1f}% of the frame weight and {fed[1]:.1f}% of the encounter weight. "
+        f"With equal run weights, the corresponding fractions are {fed[2]:.1f}% and {fed[3]:.1f}%.",
+        "",
+        "After omitting this encounter, switching from frame to encounter weighting changes the V70A minus DM field contrast "
+        f"from {change(removed, 0)} with equal run weights and from {change(removed, 2)} with pooling. "
+        f"In a separate check, removing all single-hit encounters leaves {surviving[0]} V70A and {surviving[1]} DM encounters. "
+        f"The contrasts then change from {change(no_single, 0)} with equal run weights and from {change(no_single, 2)} with pooling."
+    ]
 
 def sha256_file(p: pathlib.Path) -> str:
     h = hashlib.sha256()
@@ -88,7 +173,7 @@ def sha256_file(p: pathlib.Path) -> str:
 
 def main() -> int:
     v11 = json.loads((V11_DIR / "benchmark_details.json").read_text(encoding="utf-8"))
-    abl = json.loads((V11_DIR / "ablation_summary.json").read_text(encoding="utf-8"))
+
     wat = json.loads((V11_DIR / "water_ablation_summary.json").read_text(encoding="utf-8"))
     rec_v11 = json.loads((V11_DIR / "evaluation_receipt.json").read_text(encoding="utf-8"))
     pet = json.loads((PET_DIR / "external_petase_mechanistic_summary.json").read_text(encoding="utf-8"))
@@ -105,21 +190,36 @@ def main() -> int:
     aud_v23 = json.loads((P2_DIR / "audit_v23_blind_review.json").read_text(encoding="utf-8"))
 
     lines = [
-        "# Supporting Information — DynEnzyScreen Quantitative Tables, Audits & SHA-256 Provenance (v7)",
+        "# DynEnzyScreen supporting data and provenance",
         "",
-        "> Auto-compiled directly from CODATA-corrected JSON evaluation receipts and multi-replicate Phase 2b / Round-3 audit outputs (32 unique MD trajectories, 58,119 verified frames across 4 enzyme families). Electric fields reported in MV/cm at ε_eff = 4 (CODATA 2018 constant 1439.9645 MV/cm at ε_eff = 1). Protein force field verified as `leaprc.protein.ff14SB` in newly built `IsPETase` `tleap` logs and `CMAP_COUNT = 0` (ruling out `ff19SB`, consistent with `ff14SB`) across all archived `.prmtop` files.",
+        "> The primary dataset comprises 58,119 frames from 32 unique trajectories across four enzyme systems. "
+        "Seven additional 200 ns trajectories from the historical nitrogenase campaign enter sensitivity analyses only (Table S4C, Part 9). "
+        "Fields are reported in MV/cm at ε_eff = 4. The IsPETase build logs specify `leaprc.protein.ff14SB`. "
+        "The archived protein topologies have `CMAP_COUNT = 0`, which does not uniquely identify the force field.",
         "",
         "## Note S1. Software Implementation, Trajectory Discovery Rules, Dielectric Storage Conventions & Offline Rebuild Scope",
         "",
         "- **Read-only trajectory discovery, residue-identity guards & upstream NPZ/water-shell exports (`dynenzy_amber.py`, `scripts/export_group_b_per_frame_npz.py`, `water_shell_lef_ablation.py`)**: Source AMBER trajectories are discovered according to TOML manifest rules (`completed_segments_strict` enforcing per-segment `complete.json` boundaries for AOX1 at `stride = 1`; `completed_segments` at `stride = 10` for PLA2G15; `explicit_files` at `stride = 1` for 3U7Q and IsPETase). After `cpptraj autoimage` and Cα alignment, solute exports (`stripped.prmtop`, Frame-0 `init.inpcrd`, `stripped_aligned.nc`) pass automated atom-count, residue-order, `%FLAG CHARGE` (`18.2223` scaling), and finite-coordinate checks. Because `cpptraj closest` reorders unbonded cofactors during explicit-water extraction (e.g., shifting nitrogenase `FE2` from residue 1027 to 1020), `water_shell_lef_ablation.py` (`python3 water_shell_lef_ablation.py --work-dir <work-dir> --check-full-water`) automatically builds `solute_wat40.prmtop`/`solute_wat40.nc` via `cpptraj closest 40 <center> noimage oxygen`, resolves `FE2` and `CO2` by unique residue name, and evaluates the `:WAT,HOH`-excluded dry environment (`E_env_only` in `Table S3`) alongside `+5 Å` and `+8 Å` water shells. Running `python scripts/export_group_b_per_frame_npz.py` (with no arguments or `--verify-local`; imports `SciPy` `scipy.io.netcdf_file`) verifies the exact SHA-256 digests and checksums of both archived bundles (`3u7q_group_b_per_frame.npz` [60 arrays; `V70A_data_md1`: 72 proximal, 12 hits, hit mean `+2.365907`, all-frame mean `−3.189241 MV/cm`] and `3u7q_extra_noexit_per_frame.npz` [15 arrays across `mutate_Ala/md4/attempt_011/md1.nc`, `double_mutate/md4/attempt_035/md1.nc`, and `double_mutate/md6/attempt_024/md1.nc`]), whereas `--build-solute-exports --export-npz` and `--build-extra-solute-exports --export-extra-npz` re-extract them from raw AMBER `.prmtop`/`.nc` coordinates (agreeing within floating-point `float32` NetCDF trajectory tolerance `max|ΔE| ≤ 2 × 10⁻⁴ MV/cm`, distinct from exact SHA-256 file-digest verification of the archived `.npz` files).",
         "- **JSON dielectric conventions & autocorrelation estimator (`dynenzy_core.py`, `run_phase2_audits.py`)**: The two `benchmark_details.json` receipts store raw projected fields at `ε_eff = 1`, whereas fields suffixed `eps4` in family-specific and water-shell audit JSONs are already scaled to `ε_eff = 4` (used strictly for uniform display, including explicit-water shells). For an `N`-frame distance or field series, normalized FFT autocorrelation pairs `(1, 2)` through `(2M − 1, 2M)` with `M = floor(min(floor(N/2), 500)/2) − 1` (lag `498` for `N = 2,000`; lag `360` for `N = 724`) are summed up to the last positive pair sum `S`, giving `τ_int = max(1, 1 + 2S)` and `N_eff = N / τ_int`.",
-        "- **Three-tier offline verification & rebuild scope (`reproduce_all_audits.py`)**: Table S6 lists 34 locally verified files (9 core/audit/export Python scripts, 2 TOML configs, 18 JSON/CSV/MD receipts, 2 derived CSVs, and 3 per-frame `.npz` arrays including `3u7q_extra_noexit_per_frame.npz`) plus 6 upstream items documented by archived SHA-256 digests only (verified environment: `Python 3.12.7`, `NumPy 2.0.2`, `SciPy 1.14.1`, `Matplotlib 3.9.3`, `Pillow 11.0.0`, `python-docx 1.2.0`). In the public GitHub archive (`https://github.com/RichardYjb/DynEnzyScreen`), the supplied scripts (`scripts/export_group_b_per_frame_npz.py --verify-local`, `scripts/run_round3_audits.py`, and `scripts/orientation_audit.py`) verify the archived `.npz` checksums and directly reproduce selected geometric, radial-bin, and PLA2G15 diagnostics, while the archived per-frame arrays (`3u7q_group_b_per_frame.npz` and `3u7q_extra_noexit_per_frame.npz`) also allow independent calculation of all Table S4C field contrasts and sensitivity analyses (68-setting cutoff-by-gap scan, 40-triplet subsets, 9-pair field LOO, covariance, and Kitagawa terms). Rebuilding the complete manuscript, figures, TOC graphics, and Word documents (`python reproduce_all_audits.py --rebuild`) additionally requires the companion figure/table/Word build scripts and manuscript inputs, while coordinate-level re-extraction requires the original AMBER `.prmtop`/`.nc`/`.rst7` files.",
+        "- **Public workflow.** From the repository root, run `python -m pip install -r requirements.txt` in a clean Python 3.12 environment, "
+        "then `python reproduce_all_audits.py --rebuild`. The workflow uses archived arrays, analysis records and PyMOL views to regenerate numerical outputs, "
+        "SI data tables, figures and the TOC graphic. Private author inputs are needed for Word documents. Re-extracting coordinates requires the original AMBER files.",
+        "- **File provenance.** Table S6 covers 34 available files and six upstream digests. Its entry for `reproduce_all_audits.py` cites the historical version "
+        "preserved under `provenance/905e425/`. The current driver stages that copy for file verification. See `ENVIRONMENT.md` for rendering dependencies.",
+        "- **Scope of the archived benchmark.** The historical `ablation_summary.json` remains available to reproduce the archive. "
+        "Its author-defined categories mix experimental context with simulated poses and do not provide independent activity labels. "
+        "Tables S2A and S2B report the geometric and experimental information separately.",
         "",
         "---",
         "",
-        "## Table S1. Master 21-Trajectory Comparative Benchmark Summary",
+        "## Table S1. Archived trajectory summaries and IsPETase structure preparation",
         "",
-        "### Table S1A. Internal 3-Family Comparative Cohort (`benchmark_v1_1`, 17 trajectories, 32,119 frames)",
+        "### Table S1A. Archived benchmark for 17 trajectories (32,119 frames)",
+        "",
+        "For nitrogenase, this table retains the historical single-O angle criterion (70°–135°) and selected-solute field mask excluding FeMo-co. "
+        "Figure 5 and Table S2A use both angles (60°–120°). Table S4A lists both angular definitions and reports the protein-only fields separately. "
+        "A67 and Q192 in the archive refer to variants V70A and H195Q. Topology positions 67 and 192 correspond to sequence positions 70 and 195. "
+        "DM denotes V70A/H195Q. This set of 17 trajectories differs from that in Figure 1c.",
         "",
         "| Family | System ID | T_MD | Env. | Len. | Str. | Frames | n_NAC | n_clean | Primary Axis | Fr-0 | NAC% | ΔG_conf (310.15 K) | Med (IQR) | NAC-Med | Coll. |",
         "|---|---|---|---|---|---:|---:|---:|---:|---|:---:|---:|---:|---:|---:|---:|",
@@ -182,52 +282,39 @@ def main() -> int:
         )
     lines.append("")
     lines.append("> Stage audit shows that after `min1`, the angles were below `90°` in all four structures (`85.1°–88.0°`; three crossed `90°` during `min1`, whereas `ThermoPETase` started at `89.45°`) and relaxed further during unrestrained minimization (`min2`, `68.9°–73.3°` at `d = 2.99–3.11 Å`), while the first recorded distance `> 5.0 Å` occurred at `eq2` for `WT` (`7.75 Å`; `7.93 Å / 89.9°` at `cpptraj autoimage` `prod_frame0` vs `75.64 Å` across the unimaged periodic box boundary) and at `prod_frame0` for `ThermoPETase` (`7.48 Å`).")
-
+    thresholds = (85, 90, 95)
+    stages = ("initial_solv_inpcrd", "min1_rst7", "min2_rst7")
+    eligible = []
+    for low in thresholds:
+        numbers = []
+        for stage in stages:
+            n = sum(rec[stage]["d_OG_C09_A"] <= 3.5 and low <= rec[stage]["ang_OG_C09_O10_deg"] <= 120
+                    for rec in aud_v23["ispetase_stages"].values())
+            numbers.append(str(n))
+        eligible.append(f"{low}° ({', '.join(numbers)})")
+    lines.extend(["", "With distance ≤3.50 Å and the upper angle bound fixed at 120°, the lower angle threshold affects how many of the four structures "
+                  "qualify initially, after Min1 and after Min2, in that order. Counts by threshold are " + ", ".join(eligible) + ". "
+                  "All four structures lie below 85° after Min2."])
     lines += [
         "",
         "---",
         "",
-        "## Table S2. Retrospective Classification Sensitivity, Label Basis & PLA2G15 Window Audits",
+        "## Table S2. Geometric thresholds, experimental context and PLA2G15 orientation",
         "",
-        "### Table S2A. Single-Frame MD Baselines vs Retrospective Illustrative NAC-Only Threshold, Single-O vs Dual-O Rule, and 17-vs-21 Cohort Sensitivity (LEF Excluded from Binary Gate)",
+        "### Table S2A. Per-trajectory sensitivity to the minimum fraction of aligned frames",
         "",
-        "| Method / Criterion | TP | FP | TN | FN | Accuracy | Precision | Recall | F1 |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Run | Hits / N | Hit % | ≥5% | ≥10% | ≥15% | ≥20% | ≥21% |",
+        "|---|---:|---:|:---:|:---:|:---:|:---:|:---:|",
     ]
-    m_st = abl["static_frame0_ablation"]
-    m_rn = abl["random_single_frame_baseline"]
-    lines.append(
-        f"| Production Frame-0 NAC | {m_st['TP']} | {m_st['FP']} | {m_st['TN']} | {m_st['FN']} | {m_st['accuracy']*100:.1f}% | {m_st['precision']:.2f} | {m_st['recall']:.2f} | **{m_st['f1']:.2f}** |"
-    )
-    lines.append(
-        f"| Random Single-Frame (10,000 MC) | {m_rn['expected_TP_exact']:.2f} | {m_rn['expected_FP_exact']:.2f} | — | — | "
-        f"{m_rn['mc_accuracy_mean_sd'][0]*100:.1f} ± {m_rn['mc_accuracy_mean_sd'][1]*100:.1f}% | "
-        f"{m_rn['mc_precision_mean_sd'][0]:.2f} ± {m_rn['mc_precision_mean_sd'][1]:.2f} | "
-        f"{m_rn['mc_recall_mean_sd'][0]:.2f} ± {m_rn['mc_recall_mean_sd'][1]:.2f} | "
-        f"**{m_rn['mc_f1_mean_sd'][0]:.2f} ± {m_rn['mc_f1_mean_sd'][1]:.2f}** |"
-    )
-    for th_k, lbl in [
-        ("NAC_ge_5pct", "Core 17 Single-O: NAC ≥ 5%"),
-        ("NAC_ge_10pct", "Core 17 Single-O: NAC ≥ 10%"),
-        ("NAC_ge_15pct", "Core 17 Single-O: NAC ≥ 15%"),
-        ("NAC_ge_20pct", "Core 17 Single-O: NAC ≥ 20%"),
-        ("NAC_ge_21pct", "Core 17 Single-O: NAC ≥ 21%"),
-    ]:
-        m = abl["retrospective_threshold_sensitivity"][th_k]
-        lines.append(
-            f"| {lbl} | {m['TP']} | {m['FP']} | {m['TN']} | {m['FN']} | {m['accuracy']*100:.1f}% | {m['precision']:.2f} | {m['recall']:.2f} | **{m['f1']:.2f}** |"
-        )
-    for rk, lbl in [
-        ("core17_dualO_15pct", "Core 17 Dual-O [60°,120°]: NAC ≥ 15%"),
-        ("core17_dualO_20pct", "Core 17 Dual-O [60°,120°]: NAC ≥ 20%"),
-        ("ext21_singleO_15pct", "Ext 21 (+4 Unfilt 3U7Q) Single-O: NAC ≥ 15%"),
-        ("ext21_dualO_15pct", "Ext 21 (+4 Unfilt 3U7Q) Dual-O: NAC ≥ 15%"),
-        ("ext21_dualO_20pct", "Ext 21 (+4 Unfilt 3U7Q) Dual-O: NAC ≥ 20%"),
-    ]:
-        m = abl["rule_cohort_sensitivity"][rk]
-        lines.append(
-            f"| {lbl} | {m['TP']} | {m['FP']} | {m['TN']} | {m['FN']} | {m['accuracy']*100:.1f}% | {m['precision']:.2f} | {m['recall']:.2f} | **{m['f1']:.2f}** |"
-        )
+    occ = occupancy_rows(v11, aud_3u7q, aud_3u7q_u)
+    lines.extend("| " + " | ".join(row) + " |" for row in occ)
+    lines.extend([
+        "",
+        "The first 17 rows correspond to Figure 5. The last four are unmonitored nitrogenase trajectories in Group A (Table S4A). "
+        "We used both Fe2–C–O angles (60°–120°) and a 4.50 Å distance cutoff in all nitrogenase rows. "
+        "PLA2G15 and AOX1 use the reaction-specific criteria in Section 2.4. Yes indicates that the unrounded occupancy reached the indicated threshold. "
+        "These cutoffs illustrate sensitivity to the rule and do not define catalytic activity.",
+    ])
     fc = aud_r3["a67_md1_fixed_angle_control"]
     o_only = fc["single_O_60_120"] - fc["dual_O_60_120"]
     o1_only = fc["single_O1_60_120"] - fc["dual_O_60_120"]
@@ -246,13 +333,18 @@ def main() -> int:
 
     lines += [
         "",
-        "### Table S2B. Retrospective Label Assignment Distinguishing Author-Assigned Lower-Occupancy Classes from Experimental Negatives (17 Core + 4 New Unfiltered 3U7Q Runs = 21 Extended Unfiltered Cohort)",
+        "### Table S2B. Experimental context by compound or variant and the corresponding simulated conditions",
         "",
-        "| System ID | Assigned Class | Experimental / Mechanistic Basis & Preset Pose |",
-        "|---|---|---|",
+        "| Enzyme | Ligand or variant | Simulated pose or cohort | Experimental context |",
+        "|---|---|---|---|",
     ]
-    for sid, (cls, note) in LABEL_BASIS.items():
-        lines.append(f"| `{sid}` | {cls} | {note} |")
+    lines.extend("| " + " | ".join(row) + " |" for row in ASSAY_CONTEXT)
+    lines.extend([
+        "",
+        "Repeated runs and alternative starting poses share the same experimental observation. "
+        "For AOX1, the reported inactivation efficiencies are k_inact/K_I. For nitrogenase, the percentages describe "
+        "electron allocation to formate. Neither quantity is an MD occupancy. Reference numbers follow the main text.",
+    ])
 
     lines += [
         "",
@@ -302,7 +394,11 @@ def main() -> int:
                 f"{_nh:+.3f} | {_rx['bb_ca_co_mean']:+.3f} | {_rx['sc_mean']:+.3f} | {100.0*_nh/_rx['whole_mean']:.1f}% | "
                 f"{100.0*_nh/_rx['bb_mean']:.1f}% | {_rx['pct_d_N_Ocarb_le_3p5A']:.1f}% | {_rx['q_nh_sum_e']:+.4f} |"
             )
-
+    dpg = aud_v23["bb_sc_pla2g15"]["PLA2G15_DPG_md1"]
+    frac = [100*dpg["residues"][res]["bb_mean"]/dpg["residues"][res]["whole_mean"]
+            for res in ("ASH13", "MET166")]
+    lines.extend(["", f"Across all {dpg['n_clean']:,} clean DPG frames, backbone atoms accounted for {frac[0]:.1f}% and {frac[1]:.1f}% "
+                  "of the respective ASH13 and MET166 mean contributions. Each percentage uses the corresponding whole-residue mean as denominator."])
     lines += [
         "",
         "---",
@@ -380,6 +476,11 @@ def main() -> int:
         "",
         "## Table S4A. Nitrogenase 3U7Q (300.0 K) — Group A Unfiltered Ensemble (`n = 11` Trajectories, 20,530 Frames; Shares 5 Runs* with Group B)",
         "",
+        "The four additional unmonitored runs are distinct from the historical campaign in Table S4C, Part 9. "
+        "The two V70A runs (A67_unfilt_md2 and A67_unfilt_md3) contributed 4,000 frames with no hits. "
+        "The H195Q counterparts contributed 4,000 frames with 29 hits. A trajectory with no aligned frame contributes to the occupancy denominator "
+        "but has no hit-conditioned field mean.",
+        "",
         "| System | N | Dist ≤ 4.5 Å | Orig O | Dual-O [60°,120°] (ΔG 300 K) | Dual-O [45°,135°] | min≥70° | H1 / H2 | Dual-O Med (Sol / Prot) | Prot Mean: pos192 + Rest = Total | Exit >9 Å / d_med | Full-Traj N_eff (d / E) |",
         "|---|---:|---:|---:|---:|---:|---:|---|---:|---|---|---:|",
     ]
@@ -422,7 +523,9 @@ def main() -> int:
         "",
         "## Table S4B. Nitrogenase 3U7Q (300.0 K) — Group B Cavity-Retained Multi-Replicate Selection (`n = 12`, `3 × 200 ns/variant`, 24,000 Frames; Shares 5 Runs* with Group A)",
         "",
-        "> Unrestrained (`ntr = 0`) 200 ns runs retained inside the 9.0 Å active-site region (`WT md1–md3`* and `DM_data_md1/2`* coincide by MD5 with Group A `WT md1–md3` & `DM md1–md2`; archival filesystem inventory in Table S4C Part 6 documents `28` monitored `attempt_*` runs across `md2–md4` for `V70A` [min `2.3 ns`], `136` across `md1–md5` for `H195Q` [min `0.5 ns`], and `5` runs across `md1–md3` [`91` total across `md1–md6`, min `4.5 ns`] for `DM`). Cumulative radial cutoffs (DM vs WT): `≤ 3.80 Å` cond. `2.59% vs 2.00%` (joint `0.05% vs 0.10%`); `≤ 4.15 Å` cond. `8.71% vs 3.31%` (joint **reverses `0.48% vs 1.00%`**); `≤ 4.50 Å` cond. **`32.65% vs 4.92%`** (joint `4.22% vs 2.23%`; pooled-radial weighted `25.81% vs 5.15%`). `Bouts` counts contiguous `d ≤ 4.50 Å` episodes separated by `≥ 0.5 ns` gaps; `4.15–4.50 Å` reports dual-O pass rate strictly within the outer shell (`n_dual60 / n_prox_bin`). Half-2 means: `DM 5.57% > V70A 4.33% > WT 3.20% > H195Q 0.30%`.",
+        "> Group B includes three WT runs and three retained runs for each mutant. The WT runs and DM runs 1 and 2 are shared with Group A. "
+        "We used a 4.50 Å distance cutoff and both 60°–120° angle criteria. An interruption of at least five consecutive frames beyond the cutoff "
+        "separates two contacts at the 0.1 ns sampling interval. The 4.15–4.50 Å column reports the angular pass rate among outer-shell frames.",
         "",
         "| System | N | Dist ≤ 4.5 Å | Dual-O [60°,120°] (ΔG 300 K) | Dual-O [45°,135°] | min≥70° | P(60\\|d≤4.5) | Bouts (≤4.5 Å) | 4.15–4.50 Å (%) | H1 / H2 | Dual-O Med (Sol / Prot) | Prot Mean: pos192 + Rest = Total | Full-Traj N_eff |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---|---:|",
@@ -624,28 +727,86 @@ def main() -> int:
         "> Note: Post-hoc check reusing the same Group B trajectories (`6,000` frames per variant). Lowering `d_max` from `4.50` to `4.45 Å` removes `7` outermost `V70A` hits and `53` outermost `DM` hits (`4.38% → 4.27%` vs `4.22% → 3.33%`), showing that the near-equality of aggregate joint occupancies depends on the `4.50 Å` upper cutoff (extending post hoc to `4.55 Å` yields `273` [`4.55%`] vs `301` [`5.02%`], reversing in `1/9` leave-one-out pairs), whereas per-trajectory outer-shell hit shares (`(4.15, d_max]` divided by `≤ d_max` hits, algebraically equal to `1 − J(4.15)/J(d_max)`) remain non-overlapping across all `7` nonempty outer intervals (`4.20–4.50 Å`)."
     )
 
-    # Programmatically compute V70A and DM shell & weighting statistics directly from gb_npz (zero hardcoding!)
-    def _gb_shell_vec(rk: str):
-        d_a = gb_npz[f"{rk}_dist_A"].astype(float)
-        o_a = gb_npz[f"{rk}_theta_O_deg"].astype(float)
-        o1_a = gb_npz[f"{rk}_theta_O1_deg"].astype(float)
-        e_a = gb_npz[f"{rk}_E_prot_eps4"].astype(float)
-        h_m = (d_a <= 4.50) & (o_a >= 60.0) & (o_a <= 120.0) & (o1_a >= 60.0) & (o1_a <= 120.0)
-        return d_a, h_m, e_a
-
-    _v_outs = [float(_gb_shell_vec(f"V70A_data_md{j}")[2][_gb_shell_vec(f"V70A_data_md{j}")[1] & (_gb_shell_vec(f"V70A_data_md{j}")[0] > 4.15)].mean()) for j in (1, 2, 3)]
-    _d_outs = [float(_gb_shell_vec(f"DM_data_md{j}")[2][_gb_shell_vec(f"DM_data_md{j}")[1] & (_gb_shell_vec(f"DM_data_md{j}")[0] > 4.15)].mean()) for j in (1, 2, 3)]
-    _v_eq_o = float(_np.mean(_v_outs))
-    _d_eq_o = float(_np.mean(_d_outs))
-
-    # Parts 6-10: Rotational Reference, Weighting Reversal, 9-Pair LOO & Covariance Identity, All 16 Completed 200-ns Trajectories & Bounds, and Grid Convergence
     lines += [
         "",
-        "### Part 6–10: Pocket Steric-Free Rotational Reference, Weighting-Unit Reversal, 9-Pair LOO & Joint 68-Setting / Boundary Sensitivity, Complete 16-Run 200-ns Archival Cohort & Expanded 4-vs-5 Field Verification, and Rotational Grid Convergence",
+        "### Parts 6–11. Selected trajectories, weighting and sensitivity to the sampling scheme",
         "",
-        "- **Two equal-trajectory shell definitions (Part 7)**: Assigning weight `1/n_hit_run` to each hit *before* shell conditioning yields `V70A` inner `+1.467` and outer `−2.878 MV/cm` vs `DM` inner `−1.282` and outer `−1.462 MV/cm` (outer `Δ = −1.416 MV/cm`, recombining identically with `p_inner = 0.6100, 0.1049` to `−0.227` vs `−1.443`, `Δ = +1.216 MV/cm`, `C = +1.143`, `W = +0.073`; Figure 2f open diamonds). Computing run-specific shell means *first* and averaging the three runs gives `V70A` inner `+1.000` and outer " + f"`{_v_eq_o:+.3f}` (`[{_v_outs[0]:+.3f}, {_v_outs[1]:+.3f}, {_v_outs[2]:+.3f}]`) vs `DM` inner `−1.549` and outer `{_d_eq_o:+.3f}` (`[{_d_outs[0]:+.3f}, {_d_outs[1]:+.3f}, {_d_outs[2]:+.3f}]`, outer `Δ = {_v_eq_o - _d_eq_o:+.3f} MV/cm`; Table 1 Col. 5).".replace("-", "−"),
-        "- **Exact sample covariance identity, 9-pair LOO, 68-setting cutoff×gap scan & boundary-bout check (Part 8)**: Across hit-containing bouts `b` (`0.5 ns` gap), `E_frame − E_bout = Cov(h_b, e_b)/mean(h_b)` (divisor `B`) equals `+3.046 MV/cm` in `V70A` (`B = 17, mean h = 15.47, Cov = +47.12`) and `−1.896 MV/cm` in `DM` (`B = 117, mean h = 2.16, Cov = −4.10`), explaining `+3.046 − (−1.896) = +4.942 MV/cm = +2.473 − (−2.468)` (`+1.936` within-trajectory + `+3.005` [60.8%] between-trajectory arithmetic partition). Weighting bout means `e_b` by `1` (equal bout), `h_b` (hit count), `n_b` (proximal frames), or `L_b` (bout frame span) yields `V70A − DM = −2.468, +2.473, +1.563, +1.349 MV/cm`. Omitting the final `V70A_data_md3` bout (`1,339` span, `1,248` proximal, `120` hits, mean `+3.917`) gives `−1.023` (frame-wt) and `−2.919 MV/cm` (bout-wt); symmetrically omitting all bouts whose proximal segment touches frame `0` or `1,999` at `0.5 ns` removes `4` `V70A` bouts (`198/263` hits) and `0` `DM` bouts (`pooled −1.28 → −3.01`, `equal-run −1.02 → −2.43 MV/cm`; at `1.0 ns`, `V70A_data_md3` has `0` interior hit bouts); excluding all single-hit bouts (`h_b ≥ 2`: `12` vs `46` bouts) gives `+3.912` (frame-wt) and `+1.080 MV/cm` (bout-wt). Across the `9` overlapping 2-vs-2 LOO pairs at `R = 4.50 Å` and `0.5 ns`, the pooled positive-to-negative zero-crossing (`17/17` upper cutoffs at `0.5 ns`, `59/68` across `17 × 4` cutoff-by-gap combinations) persists in `3/9` pairs (`V1/D1`, `V1/D3`, `V2/D2`), whereas with trajectories weighted equally, switching from frame to bout averaging within trajectories (`−2.54, −1.34, −1.98` in `V70A`; `+0.37, −0.09, +0.63 MV/cm` in `DM`; full-sample `Δ` shift `−2.254 MV/cm` from `+1.216` to `−1.039`) lowers `V70A − DM` in all `9/9` LOO pairs (`−2.76` to `−1.80 MV/cm`, crossing zero in `1/9`) at each of the `4` gaps (`0.1, 0.2, 0.5, 1.0 ns`), in `68/68` full-sample cutoff-by-gap settings, and in `600/612` overlapping LOO checks (counterexample at `R = 5.00 Å, 1.0 ns` omitting `V1/D3`: `+2.36 → +3.04 MV/cm`).",
-        "- **Complete 16-run 200-ns archival cohort, outer-share bounds & expanded-sample sensitivity analysis (Parts 9 & 11)**: Across all archived 200-ns completions (`4 V70A`: `342/8,000 = 4.28%`; `6 DM`: `369/12,000 = 3.08%`, or `5` no-exit `DM`: `363/10,000 = 3.63%` excluding `md3/attempt_002` [`> 9 Å` at `22.2 ns`, end `50.28 Å`]; `6 H195Q`: `174/12,000 = 1.45%`), full 2,000-frame `max|Δd| ≤ 8 × 10⁻⁶ Å` checks and 16-hex 4-atom float32 `SHA-256` prefixes confirm that the 9 selected `data/md1..3` trajectories are retrospectively consistent with the first three qualifying (`≤ 9.0 Å`) 200-ns trajectories per variant when source files are ordered by `mtime` (exact historical selection time cannot be established from file metadata alone). Even under worst-case shell assignment of the `79` extra `V70A` and `116` (`110` no-exit) extra `DM` hits, frame-weighted outer share is bounded by `≤ 171/342 = 50.00%` (`V70A`) vs `≥ 224/369 = 60.70%` (`61.71%` no-exit `DM`, min gap `+10.70 / +11.71 pp`); direct coordinate counts give `143/342 = 41.81%` (`V70A`) vs `311/369 = 84.28%` (`309/363 = 85.12%` across `5` no-exit `DM`, `+26.10 to +55.93 pp` across all `40` `3-vs-3` triplets). In the `1 vs 2` additional no-exit trajectories alone (`3u7q_extra_noexit_per_frame.npz`), outer share was higher in `DM` under equal frame weight (`77.27% vs 64.56%`) but lower under equal hit-bout weight (`81.19% vs 87.48%`, driven by `V70A md4` bout frames `242–1,359` [`42/79` hits, `17` outer, `−4.14 MV/cm`]), trajectory-balanced `Δ` increased by `+1.10 MV/cm` (`−1.87 → −0.77`), and pooled `Δ` stayed positive (`+1.55 → +1.13 MV/cm`). In the expanded `4 vs 5` sample (retaining the original 6 runs), outer share remained higher in `DM` under both frame (`85.12% vs 41.81%`) and bout (`88.25% vs 74.09%`) weighting, trajectory-balanced `Δ` decreased by `−1.37 MV/cm` (`+0.32 → −1.05 MV/cm`; negative in `40/40` balanced `3-vs-3` subsets [`−2.35 to −0.70 MV/cm`], `20/20` `3-vs-4` LOO subsets, and `59/60` defined `17 × 4` cutoff×gap settings [`DM md4` has `0` hits at `R = 4.20, 4.25 Å`]), and pooled `Δ` changed from `+2.35 → −1.22 MV/cm` (`+ → −` in `16/40` `3-vs-3` subsets, `− → +` in `1/40`, same sign in `23/40`). Full tables are rendered in `DynEnzyScreen_ACSCatalysis_SI.docx` Table S4C Parts 8–11.",
+        "#### Part 6. Outer-shell orientation",
+        "",
+        "For the rotational reference, we fixed the CO₂ carbon and used a 2.40 Å heavy-atom exclusion distance. "
+        "The outer shell spans 4.15 < d ≤ 4.50 Å. Part 10 reports the effect of the angular grid.",
+        "",
+        "#### Part 7. Encounter weights and shell means",
+        "",
+        *episode_influence(gb_npz),
+        "",
+        "At the 4.15 Å split, giving every aligned frame the inverse of its run's hit count before conditioning on shell "
+        "gives inner fractions of 0.6100 in V70A and 0.1049 in DM. The inner and outer mean fields are +1.467 and −2.878 MV/cm in V70A "
+        "and −1.282 and −1.462 MV/cm in DM. The composition term (+1.143) and the within-shell term (+0.073) sum to +1.216 MV/cm. "
+        "These values describe this particular split. Distance alone does not specify substrate orientation or protein geometry.",
+        "",
+        "Averaging each run's shell mean with equal weight gives a different comparison. The inner and outer means are +1.000 and −2.258 MV/cm "
+        "in V70A and −1.549 and −1.452 MV/cm in DM. This changes the outer-shell contrast from −1.416 to −0.805 MV/cm.",
+        "",
+        "#### Part 8. Effect of weighting on the protein field and sensitivity to trajectory omission",
+        "",
+        "After pooling trajectories, the frame mean minus the encounter mean is Cov(h, e)/mean(h), where h is the number of aligned frames "
+        "and e is the mean field in a qualifying encounter. The covariance uses the number of qualifying encounters as the divisor. "
+        "The differences are +3.046 MV/cm for V70A (17 encounters, mean h = 15.47) and −1.896 MV/cm for DM (117 encounters, mean h = 2.16). "
+        "The pooled V70A minus DM contrast changes from +2.473 to −2.468 MV/cm. Weighting encounters by their numbers of proximal frames "
+        "or by their complete spans gives +1.563 and +1.349 MV/cm, respectively.",
+        "",
+        "At 4.50 Å and a 0.5 ns gap, omitting one run of each variant yields nine overlapping comparisons. Equal encounter weights within runs "
+        "lower the trajectory-balanced contrast in all nine (change −2.76 to −1.80 MV/cm). Five contrasts end below zero and one changes sign. "
+        "With pooling, eight decrease, six end below zero and three change sign. The comparisons reuse the same six trajectories.",
+        "",
+        "The cutoff scan covers 17 upper distances from 4.20 to 5.00 Å in 0.05 Å steps and gaps of 0.1, 0.2, 0.5 and 1.0 ns. "
+        "With all six trajectories, encounter weighting lowers the trajectory-balanced contrast in 68 of 68 settings and reverses its sign in 44. "
+        "The pooled contrast changes sign in 59 settings. For the overlapping omission sets, the trajectory-balanced contrast decreases in 600 of "
+        "612 comparisons. Omitting V70A run 1 and DM run 3 at 5.00 Å and 1.0 ns is one exception (+2.36 to +3.04 MV/cm).",
+        "",
+        "Removing encounters that touch either end of the trajectory at a 0.5 ns gap removes four V70A encounters (198 of 263 hits) and none "
+        "for DM. The trajectory-balanced contrast then falls from −1.02 to −2.43 MV/cm and the pooled contrast from −1.28 to −3.01 MV/cm. "
+        "With a 1.0 ns gap this exclusion leaves V70A run 3 without an eligible encounter.",
+        "",
+        "#### Part 9. Completed mutant trajectories by sampling scheme",
+        "",
+        "The historical campaign contains 16 complete 200 ns trajectories. Nine are the retained Group B mutant runs, "
+        "including the two DM runs also present in Group A. The other seven are supplementary. "
+        "The unmonitored column contains four distinct 200 ns trajectories from Group A. The shorter Group A runs are excluded from this comparison.",
+        "",
+        "| Variant | Historical hits / frames | Historical outer / hits | Unmonitored hits / frames | Combined hits / frames |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    cohort = historical_cohort(aud_v23["attempt_inventory"], aud_3u7q_u)
+    lines.extend("| " + " | ".join(row) + " |" for row in cohort)
+    lines += [
+        "",
+        "A dash indicates that the supplementary unmonitored set contains no such variant. The combined column is a descriptive sensitivity check. "
+        "The two sampling schemes differ in monitoring and retention. Adding two zero-hit V70A runs lowers its overall occupancy below that of DM "
+        "while leaving the outer-shell share among aligned frames unchanged. For H195Q, the additional unmonitored runs contribute 29 hits.",
+        "",
+        "Archived traces and 16-character coordinate hash prefixes link each selected mutant run to one of the first three eligible runs per variant "
+        "when sorted by source modification time. File timestamps cannot establish when selection occurred. The DM run md3/attempt_002 exceeded "
+        "9 Å and accounts for six hits, two in the outer shell. The other five DM runs yield 363/10,000 aligned frames, with 309/363 (85.12%) in the outer shell.",
+        "",
+        "#### Part 10. Rotational reference",
+        "",
+        "Changing the rotation grid from 576 to 2,304 orientations changes the outer-shell pass fraction by at most 0.32 percentage points "
+        "at a 2.40 Å exclusion distance. With 2,000 Haar-distributed rotations the maximum difference is 1.39 percentage points. "
+        "All tested frames remain eligible at 2.20, 2.40 and 2.60 Å.",
+        "",
+        "#### Part 11. Trajectories retained in the cavity",
+        "",
+        "The three additional qualifying runs (one V70A and two DM) alone give a trajectory-balanced field contrast of −1.87 MV/cm by frame and "
+        "−0.77 MV/cm by encounter. The pooled contrasts are +1.55 and +1.13 MV/cm. The outer fraction in these runs is higher in DM by frame "
+        "(77.27% vs 64.56%) but lower by encounter (81.19% vs 87.48%). The long V70A contact spanning frames 242–1,359 contributes 42 of 79 hits.",
+        "",
+        "In the expanded four-V70A, five-DM sample the trajectory-balanced contrast falls from +0.32 to −1.05 MV/cm and the pooled contrast "
+        "from +2.35 to −1.22 MV/cm. Among 40 overlapping three-per-variant subsets, encounter weighting within each run lowers the contrast "
+        "in 40, gives a negative final contrast in 29 and changes the sign in nine. With pooling, 16 subsets switch from positive to negative and one from negative "
+        "to positive. These are sensitivity checks on shared data. The trajectory-balanced contrast decreases in 59 of 60 defined cutoff–gap combinations. "
+        "Eight other combinations are undefined because DM md4 has no aligned frames at 4.20 or 4.25 Å.",
     ]
 
     lines += [
@@ -686,7 +847,12 @@ def main() -> int:
         )
     lines.append("")
     lines.append("> Note: `Win Mid` and `Win CET` report `Median [Mean]` over identical tail-in guard-clean window frames; `FES1339` and `FES1340` report arithmetic mean contributions over close frames (`d ≤ 5 Å`; on the exact `442, 2, 25` window frames, `FES1339` contributes `+1.40, +1.29, +1.70 MV/cm` at the midpoint). With cofactors included (`+Cof`), `ERL_tail − ETH_tail` medians shift from `+0.0377 MV/cm` at the midpoint (`+3.63 vs +3.60`) to `−1.0770 MV/cm` at `CET` (`+5.15 vs +6.22`), whereas the `ERL_tail − ETH_tail` differences in arithmetic means are negative at both probes (`−0.1578 MV/cm` at the midpoint and `−0.8996 MV/cm` at `CET`, while the individual ligand means are all positive: `+3.58 vs +3.74` and `+5.13 vs +6.03 MV/cm`).")
-
+    for ligand in ("ERL", "ETH"):
+        axes = aud_aox[f"AOX1_{ligand}_tail_md1"]["axes"]
+        mid, end = (axes[key]["with_cofactors_nac_eps4"] for key in ("alkyne_SO_to_CET", "alkyne_probe_CET"))
+        lines.extend(["", f"Across the {mid['n']} aligned {ligand} frames with cofactors included, the interquartile widths are "
+                      f"{mid['iqr']:.2f} MV/cm at the midpoint and {end['iqr']:.2f} MV/cm at CET."])
+    lines.extend(["", "Each ligand has one tail-in trajectory. These widths describe variation among frames within a trajectory."])
     lines += [
         "",
         "---",
@@ -708,6 +874,7 @@ def main() -> int:
         for a in rec["artifacts"]:
             rel_p = f"{prefix}/{a['path']}"
             lines.append(f"| `{rel_p}` | {scope} | {a['bytes']:,} B | `{a['sha256']}` |")
+    historical = ROOT / "provenance" / "905e425" / "reproduce_all_audits.py"
     extra_files = [
         ("results/benchmark_v1_1/water_ablation_summary.json", "Archived audit receipt (local, downloadable)", V11_DIR / "water_ablation_summary.json"),
         ("results/benchmark_v1_1/ablation_summary.json", "Derived output (local, rebuildable)", V11_DIR / "ablation_summary.json"),
@@ -731,7 +898,7 @@ def main() -> int:
         ("water_shell_lef_ablation.py", "Source code (local, downloadable)", ROOT / "water_shell_lef_ablation.py"),
         ("run_phase2_audits.py", "Source code (local, downloadable)", ROOT / "run_phase2_audits.py"),
         ("run_v23_blind_review_audits.py", "v23 read-only post-processing audit script (local)", ROOT / "run_v23_blind_review_audits.py"),
-        ("reproduce_all_audits.py", "Verification / rebuild script (local, downloadable)", ROOT / "reproduce_all_audits.py"),
+        ("reproduce_all_audits.py", "Verification / rebuild script (local, downloadable)", historical if historical.is_file() else ROOT / "reproduce_all_audits.py"),
         ("scripts/export_group_b_per_frame_npz.py", "Group B solute & NPZ export script (local, downloadable)", ROOT / "scripts" / "export_group_b_per_frame_npz.py"),
         ("scripts/run_round3_audits.py", "Derived verification script (local, downloadable)", ROOT / "scripts" / "run_round3_audits.py"),
         ("scripts/orientation_audit.py", "Continuous angle & 0.05 A sub-bin script (local, downloadable)", ROOT / "scripts" / "orientation_audit.py"),
@@ -742,9 +909,15 @@ def main() -> int:
     for vname, vrec in pet_top["variants"].items():
         lines.append(f"| `{vname}_solv.prmtop` | Cluster topology (archived digest only) | {vrec['solv_atoms']:,} atoms | `{vrec['solv_prmtop_sha256']}` |")
 
+    import argparse
+    from scripts.encounter_tables import markdown
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--diagnostics", type=pathlib.Path)
+    args = parser.parse_args()
+    lines.extend(markdown(ROOT, args.diagnostics))
     OUT_MD.parent.mkdir(parents=True, exist_ok=True)
     OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"[OK] Compiled v4 SI tables (strict sequential S1A-S6) to {OUT_MD}")
+    print(f"[OK] Compiled SI data tables to {OUT_MD}")
     return 0
 
 

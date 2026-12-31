@@ -10,7 +10,7 @@ The numerical and rendering tests have different purposes.
 
 - `python reproduce_all_audits.py --verify-only` checks the archived inputs and numerical results.
 - `python reproduce_all_audits.py --rebuild` additionally checks the figure files, TOC dimensions and pixel agreement between the PNG and TIFF versions. It records exact matches to the reference files in `verification.json`.
-- `python reproduce_all_audits.py --rebuild --exact` also requires all nine reference image digests. Use this setting only if replicating the reference rendering environment.
+- `python reproduce_all_audits.py --rebuild --exact` also requires all ten reference image digests. Use this setting only if replicating the reference rendering environment.
 
 ## Table of contents graphic
 
@@ -39,3 +39,8 @@ In the CSV outputs, `change` is the encounter-weighted contrast minus the frame-
 ## Optional local author build
 
 The public build ends with statistics, source tables, figures and the TOC. With the separate author inputs, `--author-inputs PATH --strict-no-placeholders` also builds and tests Word files in isolation. These sources are not distributed in this repository. Only supply trusted local sources, because this option runs the author's document builder. The original package's read-only verification runs inside the temporary workspace after document generation.
+
+
+## Additional tables
+
+The diagnostics directory contains the inputs to Figure S2 and the tabulated results of the [fixed-budget comparison](BUDGET.md). Numerical tests check the encounter partitions in PLA2G15, the angle criteria in IsPETase and the field decomposition and snapshot errors in nitrogenase. Accuracy and F1 from the historical ablation archive reflect retrospective labels. The current S2 tables report geometric thresholds and experimental context separately. No activity classifier is validated by the replay.

@@ -376,7 +376,10 @@ def make_fig5(d):
     assert [r["id"].split("_")[-2] for r in runs]==['DPG','R22','B23','B23','ERL','E2M','ETH','tail','tail','tail','WT','WT','WT','A67','Q192','DM','DM']
     panel(fig,'a','Aligned frames by trajectory',.102,.964,.082)
     panel(fig,'b','Occupancy and projected field',.527,.964,.060)
-    key(fig,.054,.913,.371,[dot(),dot('D'),Line2D([],[],lw=1.0,color=BLACK,marker='|',markersize=5,markevery=None)],
+    assert [sum(r['family']==fam for r in runs) for fam in families]==[4,6,7]
+    fig.text(.2395,.934,'17 runs    4 PLA2G15, 6 AOX1, 7 nitrogenase',
+             ha='center',va='center',fontsize=8.75)
+    key(fig,.054,.902,.371,[dot(),dot('D'),Line2D([],[],lw=1.0,color=BLACK,marker='|',markersize=5,markevery=None)],
         ["Frame 0 unaligned","Frame 0 aligned","Quarter range"],8.5)
     key(fig,.521,.913,.444,[dot('o',CHARCOAL),dot('o','white'),dot('s','white')],
         ["Aligned frames","No aligned frames","AOX1 head-in"],8.5)
